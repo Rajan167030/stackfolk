@@ -1,0 +1,406 @@
+/* ── Hero Main Section ── */
+.hero {
+  position: relative;
+  overflow: hidden;
+  background: transparent;
+}
+
+.hero__main-container {
+  min-height: 90vh;
+  padding-top: 120px;
+  padding-bottom: 60px;
+  display: flex;
+  align-items: center;
+  position: relative;
+  z-index: 2;
+  width: 100%;
+}
+
+/* ── 2-Column Split: Logo & Description on Left | Very Very Big 3D on Right ── */
+.hero__split-grid {
+  display: grid;
+  grid-template-columns: 0.95fr 1.05fr;
+  align-items: center;
+  gap: 30px;
+  width: 100%;
+}
+
+/* ── Left Content Column ── */
+.hero__left-content {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  max-width: 580px;
+}
+
+.hero__status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  background: rgba(57, 255, 20, 0.08);
+  border: 1px solid rgba(57, 255, 20, 0.3);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  color: var(--green);
+  text-transform: uppercase;
+  width: fit-content;
+  border-radius: 2px;
+}
+
+.hero__status-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--green);
+  box-shadow: 0 0 8px var(--green);
+  animation: pulse-glow 2.5s infinite ease-in-out;
+}
+
+/* ── Big Stackfolk Logo (Transparent, Cyber Glow, Floating Animation) ── */
+.hero__logo-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  max-width: 560px;
+  margin: 4px 0 8px;
+  animation: float 6s ease-in-out infinite;
+}
+
+.hero__logo-aura {
+  position: absolute;
+  inset: -20px -30px;
+  background: radial-gradient(ellipse at center, rgba(57, 255, 20, 0.25) 0%, rgba(57, 255, 20, 0.05) 50%, transparent 70%);
+  filter: blur(32px);
+  pointer-events: none;
+  animation: glow-breathe 4s infinite ease-in-out;
+}
+
+.hero__stackfolk-logo {
+  width: 100%;
+  height: auto;
+  max-height: 25rem;
+  object-fit: contain;
+  display: block;
+  filter: contrast(1.18) brightness(1.1) drop-shadow(0 0 28px rgba(57, 255, 20, 0.5));
+  will-change: transform;
+  transition: filter 0.3s ease;
+}
+
+.hero__stackfolk-logo:hover {
+  filter: contrast(1.22) brightness(1.18) drop-shadow(0 0 38px rgba(57, 255, 20, 0.75));
+}
+
+.hero__description {
+  font-size: 18px;
+  line-height: 1.65;
+  color: var(--gray-300);
+  margin: 0;
+}
+
+.hero__actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-top: 10px;
+}
+
+/* ── Right Column: VERY VERY BIG 3D Animation ── */
+.hero__right-3d {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+}
+
+.hero__3d-wrapper {
+  width: 100%;
+  max-width: 860px;
+  /* Very very big! */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+}
+
+/* ── 2. BELOW HERO: Bauhaus Section (Build What's Next in 3 Lines | Zero-Hack Card) ── */
+.hero__bauhaus-section {
+  position: relative;
+  z-index: 2;
+  border-top: 1px solid rgba(57, 255, 20, 0.18);
+  padding: 100px 0;
+  background: rgba(5, 7, 5, 0.45);
+  backdrop-filter: blur(10px);
+}
+
+.hero__bauhaus-container {
+  display: grid;
+  grid-template-columns: 1.1fr 0.9fr;
+  align-items: center;
+  gap: 60px;
+  width: 100%;
+}
+
+.hero__bauhaus-left {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.hero__bauhaus-label {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  color: var(--green);
+  text-transform: uppercase;
+}
+
+/* 3-Line Massive Bauhaus Typography */
+.hero__bauhaus-headline {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  line-height: 0.9;
+  margin-top: 8px;
+}
+
+.hero__bauhaus-line {
+  font-family: var(--font-display);
+  font-size: clamp(54px, 10vw, 135px);
+  font-weight: 900;
+  line-height: 0.92;
+  color: var(--white);
+  letter-spacing: -0.03em;
+  text-shadow: none;
+}
+
+.hero__bauhaus-line--accent {
+  color: var(--green);
+  text-shadow: none;
+  -webkit-text-stroke: 0;
+}
+
+/* ── Right: Zero-Hack Event Card following Bauhaus Design ── */
+.hero__bauhaus-right {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  width: 100%;
+}
+
+.hero__event-card {
+  width: 100%;
+  max-width: 440px;
+  background: var(--green);
+  color: var(--black);
+  padding: 32px 32px;
+  position: relative;
+  clip-path: polygon(0 0, calc(100% - 20px) 0, 100% 20px, 100% 100%, 0 100%);
+  transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.4s ease;
+}
+
+.hero__event-card:hover {
+  transform: translateY(-8px) scale(1.02);
+  box-shadow: 0 20px 60px rgba(57, 255, 20, 0.45);
+}
+
+.hero__event-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+.hero__event-tag {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  opacity: 0.7;
+}
+
+.hero__event-live {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+}
+
+.hero__event-live-dot {
+  width: 6px;
+  height: 6px;
+  background: var(--black);
+  border-radius: 50%;
+  animation: pulse-glow 1.5s ease-in-out infinite;
+  box-shadow: 0 0 6px rgba(0, 0, 0, 0.8);
+}
+
+.hero__event-title {
+  font-family: var(--font-display);
+  font-size: 46px;
+  font-weight: 900;
+  line-height: 0.95;
+  letter-spacing: -0.02em;
+  margin-bottom: 4px;
+}
+
+.hero__event-subtitle {
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 500;
+  margin-bottom: 20px;
+  opacity: 0.85;
+}
+
+.hero__event-badge {
+  width: 76px;
+  height: 76px;
+  background: var(--black);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: absolute;
+  right: 28px;
+  top: 72px;
+}
+
+.hero__event-badge-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.hero__event-badge-inner span {
+  font-family: var(--font-mono);
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--green);
+  line-height: 1.2;
+}
+
+.hero__event-desc {
+  font-size: 14px;
+  line-height: 1.6;
+  opacity: 0.9;
+  margin-bottom: 20px;
+  max-width: 300px;
+}
+
+.hero__event-details {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  border-top: 1px solid rgba(0, 0, 0, 0.2);
+  padding-top: 16px;
+  margin-bottom: 24px;
+}
+
+.hero__event-detail {
+  display: flex;
+  gap: 14px;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.hero__event-detail-label {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  opacity: 0.6;
+  min-width: 56px;
+  padding-top: 1px;
+}
+
+.hero__event-cta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--black);
+  color: var(--green);
+  padding: 14px 20px;
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 14px;
+  letter-spacing: 0.03em;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.hero__event-cta:hover {
+  background: #111;
+  color: var(--white);
+}
+
+/* ── Responsive ── */
+@media (max-width: 1024px) {
+  .hero__split-grid {
+    grid-template-columns: 1fr;
+    gap: 40px;
+  }
+
+  .hero__left-content {
+    max-width: 100%;
+  }
+
+  .hero__bauhaus-container {
+    grid-template-columns: 1fr;
+    gap: 40px;
+  }
+
+  .hero__bauhaus-right {
+    justify-content: flex-start;
+  }
+
+  .hero__event-card {
+    max-width: 100%;
+  }
+}
+
+@media (max-width: 600px) {
+  .hero__main-container {
+    padding-top: 90px;
+    padding-bottom: 40px;
+  }
+
+  .hero__stackfolk-logo {
+    max-height: 90px;
+  }
+
+  .hero__description {
+    font-size: 15px;
+  }
+
+  .hero__actions {
+    flex-direction: column;
+    width: 100%;
+    align-items: stretch;
+  }
+
+  .hero__actions .btn-primary,
+  .hero__actions .btn-outline {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .hero__bauhaus-section {
+    padding: 60px 0;
+  }
+
+  .hero__bauhaus-line {
+    font-size: clamp(42px, 14vw, 76px);
+  }
+
+  .hero__event-badge {
+    position: static;
+    margin-bottom: 16px;
+  }
+}

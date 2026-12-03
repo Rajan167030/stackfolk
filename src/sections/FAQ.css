@@ -1,0 +1,136 @@
+.faq {
+  background: transparent;
+  position: relative;
+  border-top: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.faq__grid {
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  gap: 80px;
+  align-items: start;
+}
+
+.faq__headline {
+  font-family: var(--font-display);
+  font-size: clamp(40px, 5vw, 64px);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.025em;
+  color: var(--white);
+  text-shadow: none;
+  margin-top: 24px;
+  position: sticky;
+  top: 120px;
+}
+
+.faq__headline--green {
+  color: var(--green);
+  text-shadow: none;
+}
+
+/* ── List ── */
+.faq__list {
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.faq__item {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+  transition: all 0.4s ease;
+  padding: 0 12px;
+}
+
+.faq__item--open {
+  border-bottom-color: var(--green);
+  background: rgba(57, 255, 20, 0.025);
+}
+
+.faq__question {
+  width: 100%;
+  background: none;
+  border: none;
+  padding: 24px 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  text-align: left;
+  cursor: none;
+}
+
+.faq__question span {
+  font-family: var(--font-body);
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--white);
+  line-height: 1.4;
+  transition: color 0.3s ease;
+}
+
+.faq__item--open .faq__question span {
+  color: var(--green);
+}
+
+.faq__icon {
+  color: var(--green);
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--gray-700);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: border-color 0.3s ease, background 0.3s ease;
+}
+
+.faq__item--open .faq__icon {
+  border-color: var(--green);
+  background: rgba(57,255,20,0.1);
+}
+
+.faq__answer {
+  overflow: hidden;
+}
+
+.faq__answer p {
+  padding: 0 0 24px 0;
+  font-size: 15px;
+  line-height: 1.75;
+  color: var(--gray-400);
+  max-width: 560px;
+}
+
+@media (max-width: 768px) {
+  .faq__grid {
+    grid-template-columns: 1fr;
+    gap: 32px;
+  }
+
+  .faq__headline {
+    position: static;
+  }
+}
+
+@media (max-width: 600px) {
+  .faq__headline {
+    font-size: clamp(32px, 8.5vw, 48px);
+  }
+
+  .faq__question {
+    padding: 18px 0;
+    gap: 12px;
+  }
+
+  .faq__question span {
+    font-size: 16px;
+  }
+
+  .faq__answer p {
+    padding: 0 0 16px 0;
+    font-size: 14px;
+    line-height: 1.6;
+  }
+}
