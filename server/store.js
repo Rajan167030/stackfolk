@@ -82,7 +82,7 @@ export async function getEventSummary() {
     event: 'ZeroHack #1',
     organizer: 'StackFolk',
     date: '10 JAN',
-    time: '09:00 — 21:00',
+    time: '09:00 to 21:00',
     format: '12-Hour High-Intensity Build Sprint',
     maxSeats: MAX_SEATS,
     registeredCount,
@@ -128,7 +128,7 @@ export function createApplication(payload) {
 
   if (name.length < 2 || name.length > 80) {
     return Promise.resolve({
-      error: { status: 400, message: 'Please enter your full name (2–80 characters).' },
+      error: { status: 400, message: 'Please enter your full name (2 to 80 characters).' },
     })
   }
   if (!isValidEmail(email)) {

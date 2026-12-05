@@ -1,13 +1,16 @@
 import { useCallback, useEffect, useState } from 'react'
-import { useCursor } from './hooks/useCursor'
+import { useReveal } from './hooks/useReveal'
+import { initScroll } from './lib/scroll'
+import { initMotion } from './lib/motion'
 
-import ThreeDBackground from './components/ThreeDBackground'
 import Navbar from './components/Navbar'
 import Marquee from './components/Marquee'
 import Footer from './components/Footer'
 import ApplyModal from './components/ApplyModal'
 
 import Hero from './sections/Hero'
+import Manifesto from './sections/Manifesto'
+import EventTicket from './sections/EventTicket'
 import WhyStackfolk from './sections/WhyStackfolk'
 import Program from './sections/Program'
 import ZeroHack from './sections/ZeroHack'
@@ -18,18 +21,26 @@ import Community from './sections/Community'
 import FAQ from './sections/FAQ'
 
 export default function App() {
-  const { cursorRef } = useCursor()
   const [applyOpen, setApplyOpen] = useState(false)
   const [selectedTrack, setSelectedTrack] = useState('AI Agents')
+  const [draftIdea, setDraftIdea] = useState('')
   const [eventStats, setEventStats] = useState(null)
+
+  useReveal()
+
+  useEffect(() => {
+    const stopScroll = initScroll()
+    const stopMotion = initMotion()
+    return () => {
+      stopMotion()
+      stopScroll()
+    }
+  }, [])
 
   const refreshEventStats = useCallback(async () => {
     try {
       const res = await fetch('/api/event')
-      if (res.ok) {
-        const data = await res.json()
-        setEventStats(data)
-      }
+      if (res.ok) setEventStats(await res.json())
     } catch {
       // Backend optional in static preview mode
     }
@@ -39,29 +50,24 @@ export default function App() {
     refreshEventStats()
   }, [refreshEventStats])
 
-  const openApplyModal = useCallback((track = 'AI Agents') => {
-    setSelectedTrack(track)
+  const openApplyModal = useCallback((track = 'AI Agents', idea = '') => {
+    setSelectedTrack(typeof track === 'string' ? track : 'AI Agents')
+    setDraftIdea(typeof idea === 'string' ? idea : '')
     setApplyOpen(true)
   }, [])
 
+  const closeApplyModal = useCallback(() => setApplyOpen(false), [])
+
   return (
     <>
-      {/* Cool Sleek Green Circle Cursor */}
-      <div ref={cursorRef} className="cursor-circle" aria-hidden="true" />
-
-      {/* Whole-page 3D Background */}
-      <ThreeDBackground />
-
-      {/* Subtle Bauhaus Noise Texture Overlay */}
-      <div className="noise-overlay" />
-
-      {/* Navigation */}
       <Navbar onOpenApply={() => openApplyModal('AI Agents')} />
 
-      {/* Page Sections */}
       <main>
-        <Hero onOpenApply={() => openApplyModal('AI Agents')} eventStats={eventStats} />
+        <div className="guides" aria-hidden="true" />
+        <Hero onOpenApply={openApplyModal} eventStats={eventStats} />
         <Marquee />
+        <Manifesto />
+        <EventTicket onOpenApply={openApplyModal} eventStats={eventStats} />
         <WhyStackfolk />
         <Program />
         <ZeroHack onOpenApply={openApplyModal} eventStats={eventStats} />
@@ -72,13 +78,14 @@ export default function App() {
         <FAQ />
       </main>
 
-      <Footer />
+      <Footer onOpenApply={() => openApplyModal('AI Agents')} />
 
       <ApplyModal
         isOpen={applyOpen}
         initialTrack={selectedTrack}
+        initialIdea={draftIdea}
         eventStats={eventStats}
-        onClose={() => setApplyOpen(false)}
+        onClose={closeApplyModal}
         onSuccess={refreshEventStats}
       />
     </>

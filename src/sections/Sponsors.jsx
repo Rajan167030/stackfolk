@@ -1,82 +1,107 @@
-import { motion } from 'framer-motion'
+import { TornMaskingTape } from 'trazo-stickers'
+import Eyebrow from '../components/Eyebrow'
+import Arrow from '../components/Arrow'
 import './Sponsors.css'
 
-const vp = { once: false, amount: 0.15, margin: '0px 0px -40px 0px' }
+/* Confirmed partners. Each logo is drawn from that brand's own files. */
+const partners = [
+  {
+    name: 'ZeroCarbon',
+    logo: <img src="/partners/zerocarbon.png" alt="" width="130" height="53" loading="lazy" decoding="async" />,
+  },
+  {
+    name: 'Countersign',
+    logo: (
+      <span className="partner__word partner__word--countersign">
+        <svg viewBox="0 0 32 32" fill="none" aria-hidden="true">
+          <g stroke="#1F6FFF" strokeWidth="4.6">
+            <path d="M20.4 10.6A9 9 0 1 0 20.9 22.8" />
+            <path d="M11.6 15.4 15 18.8 27.6 6.2" strokeLinejoin="miter" />
+          </g>
+        </svg>
+        Countersign
+      </span>
+    ),
+  },
+  {
+    name: 'Keel',
+    logo: (
+      <span className="partner__word partner__word--keel">
+        <svg viewBox="0 0 173 107" aria-hidden="true">
+          <path d="M0 107 L60 22 C68 9 82 0 100 0 H162 L135 32 C118 40 100 42 85 52 C66 66 50 92 38 100 C30 106 22 107 14 107 Z" fill="#171715" />
+          <path d="M43 107 C60 92 80 70 102 58 C110 53 120 54 126 61 L173 107 Z" fill="#1e5b3a" />
+        </svg>
+        Keel
+      </span>
+    ),
+  },
+]
+const openSlots = 8 - partners.length
 
 export default function Sponsors() {
   return (
-    <section className="sponsors section" id="sponsors">
+    <section className="sponsors section section--ruled" id="sponsors">
+      <span className="cross cross--l" aria-hidden="true" />
+      <span className="cross cross--r" aria-hidden="true" />
       <div className="container">
-        <motion.div
-          className="label"
-          initial={{ opacity: 0, x: -30 }}
-          whileInView={{ opacity: 1, x: 0 }}
-          viewport={vp}
-          transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-        >
-          03 / PROTOCOL PARTNERS
-        </motion.div>
+        <div className="sec-head">
+          <div>
+            <Eyebrow num="03" data-reveal>Partners</Eyebrow>
+            <h2 className="h-section" data-reveal="rise" style={{ '--d': '60ms' }}>
+              The people backing
+              <br />
+              <span className="dim">the builders.</span>
+            </h2>
+          </div>
+          <p className="lede" data-reveal style={{ '--d': '120ms' }}>
+            We are lining up partners who genuinely care about builders: prize bounties, compute credits,
+            API access and mentors who show up. The full list lands before the event.
+          </p>
+        </div>
 
-        <motion.h2
-          className="sponsors__headline"
-          initial={{ opacity: 0, y: 55 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={vp}
-          transition={{ duration: 1.1, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
-        >
-          Built with teams
-          <br />
-          backing autonomous agents.
-        </motion.h2>
+        <div className="tba" data-reveal style={{ '--d': '160ms' }}>
+          <TornMaskingTape className="sticker tba__tape" size={120} rotate={-6} aria-hidden="true" />
 
-        <motion.p
-          className="sponsors__sub"
-          initial={{ opacity: 0, y: 35 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={vp}
-          transition={{ duration: 1.0, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
-        >
-          Zero-Hack is backed by premier Web3 networks, compute providers, and account abstraction protocols
-          providing developer bounties, grants, and direct API access.
-        </motion.p>
+          <div className="tba__top">
+            <span className="chip">
+              <span className="live-dot" />
+              {partners.length} confirmed · more soon
+            </span>
+            <span className="tba__badge">Zero-Hack · 10 Jan</span>
+          </div>
 
-        {/* To Be Announced Soon Showcase */}
-        <motion.div
-          className="sponsors__tba-card"
-          initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={vp}
-          transition={{ duration: 0.9, delay: 0.25, ease: [0.16, 1, 0.3, 1] }}
-        >
-          <div className="sponsors__tba-top">
-            <div className="sponsors__tba-status">
-              <span className="sponsors__tba-pulse" />
-              <span>OFFICIAL PARTNER ROSTER</span>
+          <div className="tba__body">
+            <ul className="tba__slots" data-loop>
+              {partners.map((p) => (
+                <li key={p.name} className="tba__slot partner" title={p.name}>
+                  <span className="sr-only">{p.name}</span>
+                  <span className="partner__logo" aria-hidden="true">{p.logo}</span>
+                </li>
+              ))}
+              {Array.from({ length: openSlots }, (_, i) => (
+                <li key={i} className="tba__slot tba__slot--open" style={{ '--i': i }} aria-hidden="true">
+                  <span>?</span>
+                </li>
+              ))}
+            </ul>
+
+            <div className="tba__content">
+              <h3 className="tba__title">The first three are in.</h3>
+              <p className="tba__desc">
+                ZeroCarbon, Countersign and Keel are backing Zero-Hack. More bounties, compute credits
+                and mentors are being locked in right now, and we will reveal the rest closer to the day.
+              </p>
             </div>
-            <div className="sponsors__tba-badge">ZERO-HACK // 10 JAN</div>
           </div>
 
-          <div className="sponsors__tba-content">
-            <h3 className="sponsors__tba-title">To Be Announced Soon</h3>
-            <p className="sponsors__tba-description">
-              Our line-up of foundation sponsors, prize bounties, compute credits, and mentoring
-              protocols is being finalized and will be revealed ahead of the hackathon.
-            </p>
-          </div>
-
-          <div className="sponsors__tba-footer">
-            <span className="sponsors__tba-meta">Want to support builders with bounties or compute?</span>
-            <a
-              href="mailto:contact@stackfolk.com?subject=Zero-Hack%20Sponsorship%20Inquiry"
-              className="btn-primary sponsors__tba-btn"
-            >
-              <span>Partner with us</span>
-              <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
-                <path d="M1 7h12M7 1l6 6-6 6" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
-              </svg>
+          <div className="tba__footer">
+            <span className="tba__meta">Want to put your tools in front of 120 builders?</span>
+            <a href="mailto:contact@stackfolk.com?subject=Zero-Hack%20Sponsorship%20Inquiry" className="btn btn--dark">
+              Partner with us
+              <Arrow />
             </a>
           </div>
-        </motion.div>
+        </div>
       </div>
     </section>
   )
