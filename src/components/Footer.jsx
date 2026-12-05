@@ -72,18 +72,6 @@ export default function Footer({ onOpenApply }) {
 
           <div className="footer__bottom">
             <span>Organised by Stackfolk · Zero-Hack #1, 10 January · All rights reserved.</span>
-            <a
-              className="footer__credit"
-              href="https://github.com/AkshitTiwarii"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Made by <strong>Akshit Tiwari</strong>
-              <span className="footer__credit-gh">
-                <BrandIcon name="github" size={14} color="currentColor" />
-                AkshitTiwarii
-              </span>
-            </a>
             <span className="footer__lets-build">
               <span className="live-dot" />
               LET&apos;S BUILD
