@@ -8,7 +8,8 @@ import {
   subscribeNewsletter,
 } from './store.js'
 
-const PORT = Number(process.env.PORT) || 5000
+// API_PORT (not PORT) so hosts/tools that set PORT for the web server don't collide with the API.
+const PORT = Number(process.env.API_PORT) || 5000
 const MAX_BODY_BYTES = 64 * 1024
 
 function sendJson(res, statusCode, payload) {
@@ -89,10 +90,9 @@ export function createApiServer() {
       }
 
       if (req.method === 'GET' && pathname === '/api/applications') {
-        const limitParam = Number(url.searchParams.get('limit'))
-        const limit = Number.isFinite(limitParam) && limitParam > 0 ? Math.min(limitParam, 25) : 8
-        const builders = await getRecentBuilders(limit)
-        sendJson(res, 200, builders)
+        // Public endpoint: aggregate counts only. Applicant names/teams are never exposed.
+        const { total, trackCounts } = await getRecentBuilders(0)
+        sendJson(res, 200, { total, trackCounts })
         return
       }
 

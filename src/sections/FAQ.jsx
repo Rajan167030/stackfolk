@@ -1,102 +1,77 @@
 import { useState } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
-import { Plus, Minus } from 'lucide-react'
+import { QuestionMark } from 'trazo-stickers'
+import Eyebrow from '../components/Eyebrow'
 import './FAQ.css'
 
 const faqs = [
   {
     q: 'What is Zero-Hack?',
-    a: 'ZeroHack is a 12-hour hackathon by StackFolk, bringing together 120 aspiring developers, innovators, and problem-solvers to build, experiment, and collaborate on real-world challenges. Spanning five tracks—AI Agents, Web3, IoT, Cybersecurity, and Open Innovation—the event aims to create an environment where bold ideas turn into working solutions and talented builders connect beyond boundaries.'
+    a: 'Zero-Hack is a 12-hour hackathon run by Stackfolk. We are bringing 120 developers, designers and problem-solvers into one room to build things that actually work, across five tracks: AI Agents, Web3, IoT, Cybersecurity and Open Innovation.'
   },
   {
     q: 'How does the 12-hour format work?',
-    a: '12 high-intensity hours from 09:00 to 21:00. Kickoff and challenge briefing at 9 AM, followed by two focused build sprints with mentor reviews. Repositories freeze at 19:00, followed by live on-stage demonstrations and awards across the 5 tracks.'
+    a: 'We start at 09:00 with a kickoff and a quick briefing on the tracks. Then come two long build blocks, with mentors checking in along the way. Code freezes at 19:00, and the evening is live demos on stage followed by awards for each of the five tracks. We wrap up at 21:00.'
   },
   {
-    q: 'Can I join solo or without a team?',
-    a: 'Absolutely! Solo builders are warmly welcome. We run a structured team formation session during the first hour (09:00 - 10:00) to help you connect with 120 talented builders across AI Agents, Web3, IoT, Cybersecurity, and Open Innovation.'
+    q: 'Can I come on my own?',
+    a: 'Yes, and lots of people do. The first hour (09:00 to 10:00) is set aside for team matching, so you will find people whose skills fit yours. Nobody gets left building alone unless they want to.'
   },
   {
-    q: 'What can I build at Zero-Hack?',
-    a: 'Projects can be built within any of our 5 official tracks: AI Agents (autonomous workflows, swarms, intelligent agents), Web3 (smart contracts, DeFi, decentralized apps), IoT (connected hardware, sensor intelligence), Cybersecurity (threat defense, verifiable systems), and Open Innovation (interdisciplinary solutions).'
+    q: 'What can I build?',
+    a: 'Anything that fits one of the five tracks: AI Agents (autonomous workflows and agents), Web3 (smart contracts, DeFi, decentralised apps), IoT (connected hardware and sensors), Cybersecurity (threat defence and verifiable systems) or Open Innovation (anything that does not fit neatly anywhere else).'
   },
   {
-    q: 'Is there a cost to participate?',
-    a: 'Zero-Hack is completely free for all 120 accepted builders. Food, drinks, compute credits, testnet resources, and mentor access are fully provided.'
+    q: 'Does it cost anything?',
+    a: 'Nothing at all. It is free for all 120 builders we accept. Food, drinks, compute credits, testnet resources and mentor time are covered. Just bring your laptop and charger.'
   },
   {
-    q: 'How are projects evaluated?',
-    a: 'Judging follows our core motto: Ideas (novel problem solving), Code (technical depth & implementation quality), and Impact (real utility and working prototype). Pre-recorded videos are not allowed — live demo execution is mandatory.'
+    q: 'How is judging done?',
+    a: 'Judges look at three things, which happen to be our motto. Ideas: how fresh is the approach? Code: how well is it built? Impact: does it actually work, and does it help someone? Demos have to be live. Pre-recorded videos are not allowed.'
   },
 ]
 
-const vp = { once: false, amount: 0.15, margin: '0px 0px -40px 0px' }
-
 export default function FAQ() {
-  const [open, setOpen] = useState(null)
+  const [open, setOpen] = useState(0)
 
   return (
-    <section className="faq section" id="faq">
-      <div className="container">
-        <div className="faq__grid">
-          <div className="faq__left">
-            <motion.div
-              className="label"
-              initial={{ opacity: 0, x: -30 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={vp}
-              transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-            >
-              05 / FAQ
-            </motion.div>
-            <motion.h2
-              className="faq__headline"
-              initial={{ opacity: 0, y: 55 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={vp}
-              transition={{ duration: 1.1, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
-            >
-              Questions?
-              <br />
-              <span className="faq__headline--green">Good ones.</span>
-            </motion.h2>
-          </div>
+    <section className="faq section section--ruled" id="faq">
+      <span className="cross cross--l" aria-hidden="true" />
+      <span className="cross cross--r" aria-hidden="true" />
+      <div className="container faq__grid">
+        <div className="faq__left">
+          <Eyebrow num="07" data-reveal>Questions</Eyebrow>
+          <h2 className="h-section" data-reveal="rise" style={{ '--d': '60ms' }}>
+            Questions?
+            <br />
+            <span className="mark">Good ones.</span>
+          </h2>
+          <QuestionMark className="sticker faq__sticker" size={88} rotate={14} aria-hidden="true" />
+        </div>
 
-          <div className="faq__list">
-            {faqs.map((item, i) => (
-              <motion.div
-                key={i}
-                className={`faq__item ${open === i ? 'faq__item--open' : ''}`}
-                initial={{ opacity: 0, y: 30 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={vp}
-                transition={{ duration: 0.8, delay: 0.12 + i * 0.1, ease: [0.16, 1, 0.3, 1] }}
-              >
-                <button
-                  className="faq__question"
-                  onClick={() => setOpen(open === i ? null : i)}
-                >
-                  <span>{item.q}</span>
-                  <div className="faq__icon">
-                    {open === i ? <Minus size={18} /> : <Plus size={18} />}
-                  </div>
-                </button>
-                <AnimatePresence>
-                  {open === i && (
-                    <motion.div
-                      className="faq__answer"
-                      initial={{ height: 0, opacity: 0 }}
-                      animate={{ height: 'auto', opacity: 1 }}
-                      exit={{ height: 0, opacity: 0 }}
-                      transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
-                    >
-                      <p>{item.a}</p>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
-              </motion.div>
-            ))}
-          </div>
+        <div className="faq__list">
+          {faqs.map((item, i) => {
+            const isOpen = open === i
+            return (
+              <div key={item.q} className="faq__item" data-open={isOpen} data-reveal style={{ '--d': `${60 + i * 50}ms` }}>
+                <h3>
+                  <button
+                    type="button"
+                    className="faq__q"
+                    aria-expanded={isOpen}
+                    aria-controls={`faq-a-${i}`}
+                    id={`faq-q-${i}`}
+                    onClick={() => setOpen(isOpen ? null : i)}
+                  >
+                    <span>{item.q}</span>
+                    <span className="faq__icon" aria-hidden="true" />
+                  </button>
+                </h3>
+                <div id={`faq-a-${i}`} role="region" aria-labelledby={`faq-q-${i}`} className="faq__a">
+                  <div><p>{item.a}</p></div>
+                </div>
+              </div>
+            )
+          })}
         </div>
       </div>
     </section>

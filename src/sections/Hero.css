@@ -1,406 +1,365 @@
-/* ── Hero Main Section ── */
-.hero {
+/* ── Stage: a green cutting mat on a maker's desk ── */
+.hero { padding: 12px 12px 0; }
+
+.hero__stage {
   position: relative;
   overflow: hidden;
-  background: transparent;
-}
-
-.hero__main-container {
-  min-height: 90vh;
-  padding-top: 120px;
-  padding-bottom: 60px;
+  isolation: isolate;
+  border-radius: var(--r-xl);
+  min-height: min(920px, calc(100svh - 24px));
   display: flex;
   align-items: center;
+  padding: 128px 0 clamp(56px, 6vw, 88px);
+  color: #f2f5ef;
+  background:
+    radial-gradient(60% 55% at 50% 42%, #2a6a3f 0%, rgba(42, 106, 63, 0) 70%),
+    radial-gradient(120% 90% at 50% 120%, #0a2414 0%, rgba(10, 36, 20, 0) 60%),
+    #164a2a;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06), inset 0 -80px 120px -60px rgba(0, 0, 0, 0.35);
+}
+
+/* Mat grid: fine lines every 24px, strong every 96px, plus film grain */
+.hero__mat {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    linear-gradient(rgba(220, 255, 220, 0.11) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(220, 255, 220, 0.11) 1px, transparent 1px),
+    linear-gradient(rgba(220, 255, 220, 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(220, 255, 220, 0.045) 1px, transparent 1px),
+    var(--grain-soft);
+  background-size: 96px 96px, 96px 96px, 24px 24px, 24px 24px, 160px 160px;
+  background-position: center center;
+}
+/* A big cutting circle and diagonal guides, the way real mats have them */
+.hero__mat::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  width: min(78vw, 980px);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 50%;
+  border: 1px solid rgba(220, 255, 220, 0.12);
+  box-shadow: 0 0 0 64px rgba(220, 255, 220, 0.02), inset 0 0 0 96px rgba(220, 255, 220, 0.015);
+}
+.hero__mat::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(35deg, transparent calc(50% - 0.5px), rgba(220, 255, 220, 0.08) 50%, transparent calc(50% + 0.5px)),
+    linear-gradient(-35deg, transparent calc(50% - 0.5px), rgba(220, 255, 220, 0.08) 50%, transparent calc(50% + 0.5px));
+}
+
+/* Rulers along the top and left edges */
+.hero__ruler {
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0.55;
+}
+.hero__ruler--top {
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 22px;
+  background:
+    linear-gradient(90deg, rgba(230, 255, 230, 0.7) 1px, transparent 1px) 0 0 / 96px 22px repeat-x,
+    linear-gradient(90deg, rgba(230, 255, 230, 0.45) 1px, transparent 1px) 0 0 / 48px 13px repeat-x,
+    linear-gradient(90deg, rgba(230, 255, 230, 0.3) 1px, transparent 1px) 0 0 / 12px 7px repeat-x;
+}
+.hero__ruler--left {
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 22px;
+  background:
+    linear-gradient(rgba(230, 255, 230, 0.7) 1px, transparent 1px) 0 0 / 22px 96px repeat-y,
+    linear-gradient(rgba(230, 255, 230, 0.45) 1px, transparent 1px) 0 0 / 13px 48px repeat-y,
+    linear-gradient(rgba(230, 255, 230, 0.3) 1px, transparent 1px) 0 0 / 7px 12px repeat-y;
+}
+
+/* ── Centre column ── */
+.hero__inner {
   position: relative;
   z-index: 2;
-  width: 100%;
-}
-
-/* ── 2-Column Split: Logo & Description on Left | Very Very Big 3D on Right ── */
-.hero__split-grid {
-  display: grid;
-  grid-template-columns: 0.95fr 1.05fr;
-  align-items: center;
-  gap: 30px;
-  width: 100%;
-}
-
-/* ── Left Content Column ── */
-.hero__left-content {
   display: flex;
   flex-direction: column;
-  gap: 22px;
-  max-width: 580px;
+  align-items: center;
+  text-align: center;
 }
 
-.hero__status-badge {
+.hero__badge {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  padding: 6px 14px;
-  background: rgba(57, 255, 20, 0.08);
-  border: 1px solid rgba(57, 255, 20, 0.3);
+  gap: 10px;
+  padding: 5px 6px 5px 14px;
+  border-radius: 999px;
+  background: rgba(8, 28, 16, 0.55);
+  box-shadow: inset 0 0 0 1px rgba(220, 255, 220, 0.16);
   font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.12em;
-  color: var(--green);
-  text-transform: uppercase;
-  width: fit-content;
-  border-radius: 2px;
+  font-size: 12px;
+  color: rgba(242, 245, 239, 0.85);
+  white-space: nowrap;
+}
+.hero__badge-pill {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--ink);
+  font-weight: 500;
 }
 
-.hero__status-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--green);
-  box-shadow: 0 0 8px var(--green);
-  animation: pulse-glow 2.5s infinite ease-in-out;
+.hero__title {
+  margin: 26px 0 22px;
+  color: #f7faf4;
+  font-size: clamp(48px, 7.4vw, 116px);
+  font-weight: 700;
+  line-height: 0.94;
+  letter-spacing: -0.05em;
 }
-
-/* ── Big Stackfolk Logo (Transparent, Cyber Glow, Floating Animation) ── */
-.hero__logo-wrapper {
-  position: relative;
-  display: flex;
-  align-items: center;
-  width: 100%;
-  max-width: 560px;
-  margin: 4px 0 8px;
-  animation: float 6s ease-in-out infinite;
-}
-
-.hero__logo-aura {
-  position: absolute;
-  inset: -20px -30px;
-  background: radial-gradient(ellipse at center, rgba(57, 255, 20, 0.25) 0%, rgba(57, 255, 20, 0.05) 50%, transparent 70%);
-  filter: blur(32px);
-  pointer-events: none;
-  animation: glow-breathe 4s infinite ease-in-out;
-}
-
-.hero__stackfolk-logo {
-  width: 100%;
-  height: auto;
-  max-height: 25rem;
-  object-fit: contain;
-  display: block;
-  filter: contrast(1.18) brightness(1.1) drop-shadow(0 0 28px rgba(57, 255, 20, 0.5));
-  will-change: transform;
-  transition: filter 0.3s ease;
-}
-
-.hero__stackfolk-logo:hover {
-  filter: contrast(1.22) brightness(1.18) drop-shadow(0 0 38px rgba(57, 255, 20, 0.75));
-}
+.hero__line { display: block; overflow: hidden; padding: 0.06em 0.12em 0.1em; margin: -0.06em -0.12em -0.1em; }
+.hero__line-in { display: block; }
+.hero__title .mark { margin-left: 0.04em; }
+.hero .mark::before, .hero .mark::after { box-shadow: 0 0 0 2px #164a2a; }
 
 .hero__description {
-  font-size: 18px;
-  line-height: 1.65;
-  color: var(--gray-300);
-  margin: 0;
+  max-width: 600px;
+  font-size: clamp(16.5px, 1.4vw, 19px);
+  line-height: 1.6;
+  color: rgba(242, 245, 239, 0.74);
 }
 
-.hero__actions {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  flex-wrap: wrap;
-  margin-top: 10px;
+/* ── Idea box ── */
+.ideabox {
+  width: min(100%, 680px);
+  margin-top: 36px;
+  padding: 16px 16px 14px;
+  border-radius: 22px;
+  text-align: left;
+  background: rgba(8, 28, 16, 0.6);
+  box-shadow:
+    inset 0 0 0 1px rgba(220, 255, 220, 0.18),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 30px 60px -30px rgba(0, 0, 0, 0.6);
+  transition: box-shadow 0.3s ease;
+}
+.ideabox:focus-within {
+  box-shadow:
+    inset 0 0 0 1.5px var(--accent),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 0 0 6px rgba(98, 226, 59, 0.14),
+    0 30px 60px -30px rgba(0, 0, 0, 0.6);
 }
 
-/* ── Right Column: VERY VERY BIG 3D Animation ── */
-.hero__right-3d {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-}
-
-.hero__3d-wrapper {
-  width: 100%;
-  max-width: 860px;
-  /* Very very big! */
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: transparent;
-}
-
-/* ── 2. BELOW HERO: Bauhaus Section (Build What's Next in 3 Lines | Zero-Hack Card) ── */
-.hero__bauhaus-section {
-  position: relative;
-  z-index: 2;
-  border-top: 1px solid rgba(57, 255, 20, 0.18);
-  padding: 100px 0;
-  background: rgba(5, 7, 5, 0.45);
-  backdrop-filter: blur(10px);
-}
-
-.hero__bauhaus-container {
-  display: grid;
-  grid-template-columns: 1.1fr 0.9fr;
-  align-items: center;
-  gap: 60px;
-  width: 100%;
-}
-
-.hero__bauhaus-left {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.hero__bauhaus-label {
+.ideabox__label {
+  display: block;
+  padding: 2px 4px 0;
   font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.14em;
-  color: var(--green);
+  font-size: 11.5px;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
+  color: var(--accent);
 }
 
-/* 3-Line Massive Bauhaus Typography */
-.hero__bauhaus-headline {
+.ideabox__input {
+  display: block;
+  width: 100%;
+  min-height: 64px;
+  margin-top: 8px;
+  padding: 4px;
+  border: 0;
+  outline: none;
+  resize: none;
+  background: transparent;
+  color: #fff;
+  font-family: var(--font-body);
+  font-size: clamp(17px, 1.6vw, 20px);
+  line-height: 1.45;
+}
+.ideabox__input::placeholder { color: rgba(242, 245, 239, 0.42); }
+
+.ideabox__row {
   display: flex;
-  flex-direction: column;
-  gap: 0;
-  line-height: 0.9;
+  align-items: flex-end;
+  gap: 12px;
   margin-top: 8px;
 }
 
-.hero__bauhaus-line {
-  font-family: var(--font-display);
-  font-size: clamp(54px, 10vw, 135px);
-  font-weight: 900;
-  line-height: 0.92;
-  color: var(--white);
-  letter-spacing: -0.03em;
-  text-shadow: none;
-}
-
-.hero__bauhaus-line--accent {
-  color: var(--green);
-  text-shadow: none;
-  -webkit-text-stroke: 0;
-}
-
-/* ── Right: Zero-Hack Event Card following Bauhaus Design ── */
-.hero__bauhaus-right {
+.ideabox__tracks {
+  flex: 1;
+  min-width: 0;
   display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  width: 100%;
-}
-
-.hero__event-card {
-  width: 100%;
-  max-width: 440px;
-  background: var(--green);
-  color: var(--black);
-  padding: 32px 32px;
-  position: relative;
-  clip-path: polygon(0 0, calc(100% - 20px) 0, 100% 20px, 100% 100%, 0 100%);
-  transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.4s ease;
-}
-
-.hero__event-card:hover {
-  transform: translateY(-8px) scale(1.02);
-  box-shadow: 0 20px 60px rgba(57, 255, 20, 0.45);
-}
-
-.hero__event-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 16px;
-}
-
-.hero__event-tag {
-  font-family: var(--font-mono);
-  font-size: 10px;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  opacity: 0.7;
-}
-
-.hero__event-live {
-  display: flex;
-  align-items: center;
+  flex-wrap: wrap;
   gap: 6px;
-  font-family: var(--font-mono);
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.12em;
 }
 
-.hero__event-live-dot {
-  width: 6px;
-  height: 6px;
-  background: var(--black);
-  border-radius: 50%;
-  animation: pulse-glow 1.5s ease-in-out infinite;
-  box-shadow: 0 0 6px rgba(0, 0, 0, 0.8);
-}
-
-.hero__event-title {
-  font-family: var(--font-display);
-  font-size: 46px;
-  font-weight: 900;
-  line-height: 0.95;
-  letter-spacing: -0.02em;
-  margin-bottom: 4px;
-}
-
-.hero__event-subtitle {
-  font-family: var(--font-body);
-  font-size: 14px;
-  font-weight: 500;
-  margin-bottom: 20px;
-  opacity: 0.85;
-}
-
-.hero__event-badge {
-  width: 76px;
-  height: 76px;
-  background: var(--black);
-  border-radius: 50%;
-  display: flex;
+.ideabox__track {
+  display: inline-flex;
   align-items: center;
-  justify-content: center;
-  position: absolute;
-  right: 28px;
-  top: 72px;
-}
-
-.hero__event-badge-inner {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 2px;
-}
-
-.hero__event-badge-inner span {
-  font-family: var(--font-mono);
-  font-size: 8px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  color: var(--green);
-  line-height: 1.2;
-}
-
-.hero__event-desc {
-  font-size: 14px;
-  line-height: 1.6;
-  opacity: 0.9;
-  margin-bottom: 20px;
-  max-width: 300px;
-}
-
-.hero__event-details {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  border-top: 1px solid rgba(0, 0, 0, 0.2);
-  padding-top: 16px;
-  margin-bottom: 24px;
-}
-
-.hero__event-detail {
-  display: flex;
-  gap: 14px;
+  gap: 7px;
+  height: 32px;
+  padding: 0 12px 0 9px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.07);
+  box-shadow: inset 0 0 0 1px rgba(220, 255, 220, 0.14);
   font-size: 13px;
-  line-height: 1.4;
+  font-weight: 500;
+  color: rgba(242, 245, 239, 0.88);
+  transition: background-color 0.2s ease, box-shadow 0.2s ease, color 0.2s ease, transform 0.2s var(--ease);
+}
+.ideabox__track:hover { background: rgba(255, 255, 255, 0.13); }
+.ideabox__track:active { transform: scale(0.97); }
+.ideabox__track[aria-checked='true'] {
+  background: #f7faf4;
+  color: var(--ink);
+  box-shadow: none;
+}
+.ideabox__dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--mesh);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.3);
 }
 
-.hero__event-detail-label {
-  font-family: var(--font-mono);
-  font-size: 10px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  opacity: 0.6;
-  min-width: 56px;
-  padding-top: 1px;
+.ideabox__go {
+  flex-shrink: 0;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: var(--ink);
+  background: linear-gradient(180deg, #7cf05a, #55d32e);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 8px 20px -8px rgba(98, 226, 59, 0.7);
+  transition: transform 0.25s var(--ease);
 }
+.ideabox__go:hover { transform: scale(1.06) rotate(-8deg); }
+.ideabox__go:active { transform: scale(0.95); }
 
-.hero__event-cta {
+.hero__meta {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  background: var(--black);
-  color: var(--green);
-  padding: 14px 20px;
-  font-family: var(--font-body);
-  font-weight: 700;
-  font-size: 14px;
-  letter-spacing: 0.03em;
-  transition: background-color 0.2s ease, color 0.2s ease;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px 18px;
+  margin-top: 22px;
+  list-style: none;
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  color: rgba(242, 245, 239, 0.6);
+}
+.hero__meta li { display: inline-flex; align-items: center; gap: 18px; }
+.hero__meta li + li::before { content: ''; width: 4px; height: 4px; border-radius: 50%; background: rgba(242, 245, 239, 0.4); margin-left: -11px; margin-right: -7px; }
+.hero__meta strong { font-weight: 500; color: #fff; }
+
+/* ── Desk objects ── */
+.hero__desk { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+.desk { position: absolute; will-change: transform; }
+.desk > * {
+  filter: drop-shadow(0 14px 14px rgba(0, 0, 0, 0.35));
+  animation: bob 7s ease-in-out infinite;
+}
+.desk--pencil > * { animation-delay: -1.5s; }
+.desk--coffee > * { animation-delay: -3s; }
+.desk--clip > * { animation-delay: -4.5s; }
+.desk--pizza > * { animation-delay: -2.2s; }
+.desk--discord > * { animation-delay: -5s; }
+.desk--x > * { animation-delay: -0.8s; }
+.desk--github > * { animation-delay: -3.6s; }
+
+@keyframes bob {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 -9px; }
 }
 
-.hero__event-cta:hover {
-  background: #111;
-  color: var(--white);
+.desk--keyboard { left: -40px; top: 15%; }
+.desk--ruler { left: 4%; bottom: -24px; }
+.desk--pencil { left: 13%; top: 52%; }
+.desk--discord { left: 17%; top: 22%; }
+.desk--coffee { right: 5%; top: 18%; }
+.desk--x { right: 16%; top: 13%; }
+.desk--pizza { right: -24px; bottom: 16%; }
+.desk--github { right: 15%; bottom: 13%; }
+.desk--clip { right: 9%; top: 50%; }
+
+.tile {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 18px;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.35),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.25),
+    0 2px 4px rgba(0, 0, 0, 0.15);
+}
+.tile--discord { background: linear-gradient(160deg, #7984f5, #5865f2 55%, #4651d6); rotate: -12deg; }
+.tile--github { width: 58px; height: 58px; background: linear-gradient(160deg, #3d434b, #24292f 60%, #16191d); rotate: 9deg; }
+.tile--x { width: 52px; height: 52px; border-radius: 15px; background: linear-gradient(160deg, #3a3a3a, #000 60%); rotate: 12deg; }
+
+/* ── Load-in choreography ── */
+.hero__in {
+  animation: hero-in 1s var(--ease) both;
+  animation-delay: calc(var(--i, 0) * 90ms + 100ms);
+}
+.hero__line-in {
+  animation: line-in 1.1s var(--ease-out) both;
+  animation-delay: calc(var(--i, 0) * 110ms + 60ms);
+}
+.desk { animation: desk-in 1.2s var(--ease) 0.45s both; }
+@keyframes hero-in {
+  from { opacity: 0; translate: 0 16px; }
+  to { opacity: 1; translate: 0 0; }
+}
+@keyframes desk-in {
+  from { opacity: 0; scale: 0.85; }
+  to { opacity: 1; scale: 1; }
+}
+@keyframes line-in {
+  from { transform: translate3d(0, 105%, 0) rotate(2deg); }
+  to { transform: none; }
 }
 
 /* ── Responsive ── */
-@media (max-width: 1024px) {
-  .hero__split-grid {
-    grid-template-columns: 1fr;
-    gap: 40px;
-  }
-
-  .hero__left-content {
-    max-width: 100%;
-  }
-
-  .hero__bauhaus-container {
-    grid-template-columns: 1fr;
-    gap: 40px;
-  }
-
-  .hero__bauhaus-right {
-    justify-content: flex-start;
-  }
-
-  .hero__event-card {
-    max-width: 100%;
-  }
+@media (max-width: 1180px) {
+  .desk--clip { display: none; }
+  .desk--discord { left: 6%; top: 12%; }
+  .desk--pencil { left: 3%; top: 58%; }
+  .desk--x { right: 7%; top: 9%; }
+  .desk--github { right: 4%; bottom: 8%; }
+  .desk--coffee { right: 2%; top: 30%; }
 }
 
-@media (max-width: 600px) {
-  .hero__main-container {
-    padding-top: 90px;
-    padding-bottom: 40px;
-  }
+@media (max-width: 860px) {
+  .hero__stage { padding-top: 112px; align-items: flex-start; min-height: 0; }
+  .desk--keyboard { left: -70px; top: auto; bottom: -30px; }
+  .desk--keyboard svg { width: 150px; height: 150px; }
+  .desk--ruler, .desk--pencil, .desk--pizza { display: none; }
+  .desk--coffee { right: -18px; top: auto; bottom: 4%; }
+  .desk--coffee svg { width: 90px; height: 90px; }
+  .desk--discord { left: 4%; top: 13%; }
+  .desk--x { right: 5%; top: 12%; }
+  .desk--github { display: none; }
+}
 
-  .hero__stackfolk-logo {
-    max-height: 90px;
-  }
-
-  .hero__description {
-    font-size: 15px;
-  }
-
-  .hero__actions {
-    flex-direction: column;
-    width: 100%;
-    align-items: stretch;
-  }
-
-  .hero__actions .btn-primary,
-  .hero__actions .btn-outline {
-    width: 100%;
-    justify-content: center;
-  }
-
-  .hero__bauhaus-section {
-    padding: 60px 0;
-  }
-
-  .hero__bauhaus-line {
-    font-size: clamp(42px, 14vw, 76px);
-  }
-
-  .hero__event-badge {
-    position: static;
-    margin-bottom: 16px;
-  }
+@media (max-width: 560px) {
+  .hero { padding: 8px 8px 0; }
+  .hero__stage { border-radius: 24px; padding-top: 96px; padding-bottom: 96px; }
+  .hero__ruler { display: none; }
+  .hero__title { margin: 22px 0 16px; }
+  .hero__badge { font-size: 11px; gap: 8px; padding-left: 12px; }
+  .hero__badge-pill { display: none; }
+  .hero__badge { padding-right: 14px; }
+  .tile { width: 44px !important; height: 44px !important; border-radius: 13px !important; }
+  .tile svg { width: 20px; height: 20px; }
+  .desk--discord { left: 6%; top: auto; bottom: 24px; }
+  .desk--x { right: 6%; top: auto; bottom: 24px; }
+  .desk--keyboard, .desk--coffee { display: none; }
+  .ideabox { padding: 14px 12px 12px; border-radius: 18px; }
+  .ideabox__track { height: 36px; font-size: 12.5px; padding: 0 12px 0 9px; }
 }
