@@ -64,7 +64,7 @@ stackfolk-site/
 │   ├── components/
 │   │   ├── ApplyModal.jsx    # Application form (prefilled from the hero)
 │   │   ├── CountUp.jsx       # Stats that count up on view
-│   │   ├── Footer.jsx        # Links, wordmark and credits
+│   │   ├── Footer.jsx        # Links and wordmark
 │   │   ├── Marquee.jsx       # Scroll-velocity ticker
 │   │   └── Navbar.jsx        # Nav with active section and progress line
 │   ├── hooks/
