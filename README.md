@@ -21,19 +21,16 @@
 
 ## 🚀 Key Website Features
 
-* **3D Scroll-Locked Hero Sequence**:
-  * Desktop and mobile scroll-scrubbed canvas rendering a 50-frame WebP sequence with subpixel alpha transparency.
-  * Interactive Three.js particle and geometry field running smoothly behind the viewport.
-* **Continuous Display Hoarding (Past Sponsors)**:
-  * 3 continuous ticker ribbons streaming from left to right with dual-edge gradient vanishing masks (`linear-gradient(90deg, transparent, black, transparent)`).
-  * High-definition, crystal-clear official logos for 35+ partners with hover-to-pause and 3D card elevation.
-* **Glimpses of Past Events**:
-  * Authentic photography showcase from the *Startup & Investors Summit 2026*, *Masters' Union fireside sessions*, and live developer halls.
-  * 100% opaque, high-contrast imagery with smooth cubic-bezier hover expansion (`scale(1.06)`), neon green illumination, and minimal Bauhaus badge pills.
-* **Protocol Partners (To Be Announced)**:
-  * Live status card highlighting upcoming foundation grants, bounties, and infrastructure credits.
-* **Interactive Custom Cursor**:
-  * Precision lag-free custom green cursor with dynamic focus states on clickable elements.
+* **Cutting-mat hero with an idea box**:
+  * Type what you would build, pick a track and press Enter: the application form opens with both filled in.
+  * Hand-drawn desk objects drift with the pointer (transforms only, paused off screen).
+* **Smooth, scroll-driven motion**:
+  * Lenis smooth scroll feeding one shared scroll bus: parallax, a manifesto that lights up word by word, a live "now" marker on the 12-hour timeline and a velocity-reactive ticker.
+  * Respects `prefers-reduced-motion` (Lenis and parallax switch off).
+* **Event ticket and track index**: a tear-off ticket for Zero-Hack and a five-track list with mesh-gradient swatches that opens the form on the chosen track.
+* **Partners**: ZeroCarbon, Countersign and Keel confirmed, with open slots for what comes next.
+* **Past sponsors and past events**: three logo rails and a photo grid from earlier Stackfolk events.
+* **Works on every screen**: tested from 320px phones to 2560px displays with no sideways scroll.
 
 ---
 
@@ -43,11 +40,12 @@
 |---|---|
 | **Framework** | [React 18](https://react.dev/) |
 | **Build Tool** | [Vite](https://vitejs.dev/) |
-| **Animation** | [Framer Motion](https://www.framer.com/motion/) |
-| **3D & Graphics** | [Three.js](https://threejs.org/) |
+| **Motion** | [Lenis](https://lenis.darkroom.engineering/) smooth scroll, a small scroll-driven engine in `src/lib/motion.js`, CSS transitions |
+| **Brand icons** | [Simple Icons](https://simpleicons.org/) |
+| **Stickers** | [Trazo](https://trazo.akoder.xyz/) hand-drawn SVG stickers |
 | **Icons** | [Lucide React](https://lucide.dev/) |
-| **Styling** | Vanilla CSS (Bauhaus / Cyberpunk Design System) |
-| **Typography** | Inter, JetBrains Mono, Outfit, Plus Jakarta Sans |
+| **Styling** | Vanilla CSS, design tokens in `src/styles/index.css` |
+| **Typography** | Bricolage Grotesque, Geist, Geist Mono |
 
 ---
 
@@ -57,28 +55,34 @@
 stackfolk-site/
 ├── public/
 │   ├── events/               # High-res past event photographs
-│   ├── frames-transparent/   # Optimized 50-frame WebP logo scroll sequence
+│   ├── partners/             # Confirmed partner logos
 │   ├── sponsors/
 │   │   └── hd/               # Official HD vector SVGs and PNG partner assets
 │   ├── logo.png              # Official Stackfolk logo & favicon
 │   └── robots.txt
 ├── src/
 │   ├── components/
-│   │   ├── Footer.jsx        # Navigation & community links
-│   │   ├── LogoScrollSequence.jsx # Canvas 120 FPS frame interpolator
-│   │   ├── Marquee.jsx       # Real-time ticker banner
-│   │   ├── Navbar.jsx        # Responsive navigation bar
-│   │   └── ThreeDBackground.jsx # Three.js ambient background
+│   │   ├── ApplyModal.jsx    # Application form (prefilled from the hero)
+│   │   ├── CountUp.jsx       # Stats that count up on view
+│   │   ├── Footer.jsx        # Links, wordmark and credits
+│   │   ├── Marquee.jsx       # Scroll-velocity ticker
+│   │   └── Navbar.jsx        # Nav with active section and progress line
 │   ├── hooks/
-│   │   └── useCursor.js      # Smooth custom circular cursor tracker
+│   │   └── useReveal.js      # Reveal-on-scroll and off-screen animation pausing
+│   ├── lib/
+│   │   ├── scroll.js         # Lenis setup and the shared scroll bus
+│   │   └── motion.js         # Parallax and scroll-progress engine
 │   ├── sections/
-│   │   ├── Hero.jsx          # Hero section + 3D lock + Bauhaus event card
-│   │   ├── WhyStackfolk.jsx  # Manifesto, values & builder stats
-│   │   ├── Program.jsx       # 12-hour timeline & schedule
-│   │   ├── ZeroHack.jsx      # Tracks breakdown & registration brief
-│   │   ├── Sponsors.jsx      # Protocol Partners (To Be Announced)
-│   │   ├── PastEvents.jsx    # Bento grid of past summits & meetups
-│   │   ├── PastSponsors.jsx  # Continuous 3-track display hoarding
+│   │   ├── Hero.jsx          # Cutting-mat hero with the idea box
+│   │   ├── Manifesto.jsx     # Words that light up as you scroll
+│   │   ├── EventTicket.jsx   # The Zero-Hack ticket
+│   │   ├── WhyStackfolk.jsx  # Values and builder stats
+│   │   ├── Program.jsx       # 12-hour timeline
+│   │   ├── ZeroHack.jsx      # Track index
+│   │   ├── Sponsors.jsx      # Partners
+│   │   ├── PastEvents.jsx    # Past events photo grid
+│   │   ├── PastSponsors.jsx  # Three logo rails
+│   │   ├── Community.jsx     # Newsletter sign-up
 │   │   └── FAQ.jsx           # Accordion FAQ
 │   ├── styles/
 │   │   └── index.css         # Global design tokens, themes & typography

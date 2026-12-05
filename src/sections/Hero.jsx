@@ -1,269 +1,179 @@
 /* eslint-disable react/prop-types */
-import { useRef, useState, useEffect } from 'react'
-import { motion } from 'framer-motion'
-import LogoScrollSequence from '../components/LogoScrollSequence'
+import { useEffect, useRef, useState } from 'react'
+import {
+  MechanicalKeyboard,
+  YellowPencil,
+  IcedCoffee,
+  TinyPaperclip,
+  WoodenRuler,
+  Pizza,
+} from 'trazo-stickers'
+import BrandIcon from '../components/BrandIcon'
+import Arrow from '../components/Arrow'
+import { tracks } from '../data/tracks'
+import { trackPointer } from '../lib/motion'
 import './Hero.css'
 
-const TOTAL_FRAMES = 50
+/* Ideas the placeholder types out, one after another */
+const sampleIdeas = [
+  'An agent that books my dentist appointments for me',
+  'A sensor that texts me when the plants are thirsty',
+  'A wallet my parents could actually use',
+  'A tool that finds leaked keys before attackers do',
+  'Something nobody has thought of yet',
+]
 
 export default function Hero({ onOpenApply, eventStats }) {
-  const [frame, setFrame] = useState(1)
-  const frameRef = useRef(1)
+  const stageRef = useRef(null)
+  const inputRef = useRef(null)
+  const [loaded, setLoaded] = useState(false)
+  const [idea, setIdea] = useState('')
+  const [track, setTrack] = useState('')
 
-  // ── Scroll Lock: Keeps user on Hero until 3D animation completes ──
-  // Works on desktop wheel & mobile touch
+  // Load-in, plus desk objects drifting with the pointer (transforms only)
   useEffect(() => {
-    let accumulatedDelta = 0
-    const SENSITIVITY = 25
-
-    const handleWheel = (e) => {
-      const scrollY = window.scrollY || window.pageYOffset || 0
-
-      // Only lock when the user is at the top of the page on Hero
-      if (scrollY > 15) return
-
-      // Downward scroll: advance 3D frames 1 -> 50
-      if (e.deltaY > 0 && frameRef.current < TOTAL_FRAMES) {
-        e.preventDefault()
-        accumulatedDelta += e.deltaY
-        const steps = Math.floor(accumulatedDelta / SENSITIVITY)
-        if (steps > 0) {
-          accumulatedDelta %= SENSITIVITY
-          frameRef.current = Math.min(TOTAL_FRAMES, frameRef.current + steps)
-          setFrame(frameRef.current)
-        }
-      }
-      // Upward scroll at top: scrub frames backwards 50 -> 1
-      else if (e.deltaY < 0 && scrollY <= 0 && frameRef.current > 1) {
-        e.preventDefault()
-        accumulatedDelta += e.deltaY
-        const steps = Math.floor(Math.abs(accumulatedDelta) / SENSITIVITY)
-        if (steps > 0) {
-          accumulatedDelta %= SENSITIVITY
-          frameRef.current = Math.max(1, frameRef.current - steps)
-          setFrame(frameRef.current)
-        }
-      }
-    }
-
-    // ── Touch support for mobile devices ──
-    let touchStartY = 0
-    let touchAccum = 0
-
-    const handleTouchStart = (e) => {
-      touchStartY = e.touches[0].clientY
-      touchAccum = 0
-    }
-
-    const handleTouchMove = (e) => {
-      const scrollY = window.scrollY || window.pageYOffset || 0
-      if (scrollY > 15) return
-
-      const currentY = e.touches[0].clientY
-      const deltaY = touchStartY - currentY
-
-      if (deltaY > 0 && frameRef.current < TOTAL_FRAMES) {
-        if (e.cancelable) e.preventDefault()
-        touchAccum += deltaY
-        touchStartY = currentY
-        const steps = Math.floor(touchAccum / 12)
-        if (steps > 0) {
-          touchAccum %= 12
-          frameRef.current = Math.min(TOTAL_FRAMES, frameRef.current + steps)
-          setFrame(frameRef.current)
-        }
-      } else if (deltaY < 0 && scrollY <= 0 && frameRef.current > 1) {
-        if (e.cancelable) e.preventDefault()
-        touchAccum += Math.abs(deltaY)
-        touchStartY = currentY
-        const steps = Math.floor(touchAccum / 12)
-        if (steps > 0) {
-          touchAccum %= 12
-          frameRef.current = Math.max(1, frameRef.current - steps)
-          setFrame(frameRef.current)
-        }
-      }
-    }
-
-    window.addEventListener('wheel', handleWheel, { passive: false })
-    window.addEventListener('touchstart', handleTouchStart, { passive: true })
-    window.addEventListener('touchmove', handleTouchMove, { passive: false })
-
+    const id = requestAnimationFrame(() => setLoaded(true))
+    const items = [...stageRef.current.querySelectorAll('[data-depth]')].map((el) => [el, Number(el.dataset.depth)])
+    const stop = trackPointer(stageRef.current, (x, y) => {
+      for (const [el, d] of items) el.style.transform = `translate3d(${(x * d * 14).toFixed(1)}px, ${(y * d * 14).toFixed(1)}px, 0)`
+    })
     return () => {
-      window.removeEventListener('wheel', handleWheel)
-      window.removeEventListener('touchstart', handleTouchStart)
-      window.removeEventListener('touchmove', handleTouchMove)
+      cancelAnimationFrame(id)
+      stop()
     }
   }, [])
 
+  // Typewriter placeholder. Writes the attribute directly, no re-renders.
+  useEffect(() => {
+    const el = inputRef.current
+    if (!el) return
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      el.placeholder = sampleIdeas[0]
+      return
+    }
+    let i = 0
+    let n = 0
+    let deleting = false
+    let timer = 0
+    const tick = () => {
+      const text = sampleIdeas[i]
+      if (!deleting) {
+        n++
+        if (n >= text.length) {
+          deleting = true
+          el.placeholder = text
+          timer = setTimeout(tick, 2200)
+          return
+        }
+      } else {
+        n -= 2
+        if (n <= 0) {
+          n = 0
+          deleting = false
+          i = (i + 1) % sampleIdeas.length
+        }
+      }
+      el.placeholder = text.slice(0, n) + (n ? '▍' : '')
+      timer = setTimeout(tick, deleting ? 22 : 45)
+    }
+    timer = setTimeout(tick, 900)
+    return () => clearTimeout(timer)
+  }, [])
+
+  const submit = (e) => {
+    e.preventDefault()
+    onOpenApply?.(track || 'AI Agents', idea.trim())
+  }
+
+  const seats = eventStats ? `${eventStats.seatsRemaining} of ${eventStats.maxSeats} seats left` : '120 seats'
+
   return (
-    <section className="hero" id="hero">
-      {/* ── 1. MAIN HERO: Big Stackfolk Logo + Description + Buttons on Left | Very Very Big 3D on Right ── */}
-      <div className="container hero__main-container">
-        <div className="hero__split-grid">
-          {/* Left Column */}
-          <div className="hero__left-content">
-            <motion.div
-              className="hero__status-badge"
-              initial={{ opacity: 0, x: -20 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.6 }}
-            >
-              <span className="hero__status-dot" />
-              <span>STACKFOLK COMMUNITY // ZERO-HACK #1</span>
-            </motion.div>
+    <section className={`hero ${loaded ? 'is-loaded' : ''}`} id="hero">
+      <div className="hero__stage" ref={stageRef}>
+        <div className="hero__mat" aria-hidden="true" />
+        <div className="hero__ruler hero__ruler--top" aria-hidden="true" />
+        <div className="hero__ruler hero__ruler--left" aria-hidden="true" />
 
-            {/* Big Stackfolk Logo */}
-            <motion.div
-              className="hero__logo-wrapper"
-              initial={{ opacity: 0, scale: 0.94 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
-            >
-              <div className="hero__logo-aura" aria-hidden="true" />
-              <img
-                src="/logo.png"
-                alt="Stackfolk"
-                className="hero__stackfolk-logo"
-              />
-            </motion.div>
+        {/* Desk objects around the edges */}
+        <div className="hero__desk" aria-hidden="true" data-loop>
+          <span className="desk desk--keyboard" data-depth="0.6"><MechanicalKeyboard size={190} rotate={-18} /></span>
+          <span className="desk desk--pencil" data-depth="1.2"><YellowPencil size={130} rotate={38} /></span>
+          <span className="desk desk--ruler" data-depth="0.5"><WoodenRuler size={200} rotate={-62} /></span>
+          <span className="desk desk--coffee" data-depth="1"><IcedCoffee size={120} rotate={12} /></span>
+          <span className="desk desk--clip" data-depth="1.6"><TinyPaperclip size={70} rotate={-24} /></span>
+          <span className="desk desk--pizza" data-depth="0.8"><Pizza size={110} rotate={16} /></span>
 
-            {/* Paragraph Description */}
-            <motion.p
-              className="hero__description"
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8, delay: 0.2 }}
-            >
-              A community for people who turn ambitious ideas into things that work — through focused hackathons, honest feedback, and the right people in the room.
-            </motion.p>
-
-            {/* 2 Buttons */}
-            <motion.div
-              className="hero__actions"
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8, delay: 0.3 }}
-            >
-              <a href="#hackathons" className="btn-primary">
-                <span>Explore Zero-Hack</span>
-                <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
-                  <path d="M1 7h12M7 1l6 6-6 6" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-                </svg>
-              </a>
-              <a href="#program" className="btn-outline">
-                <span>12-Hour Format</span>
-              </a>
-            </motion.div>
-          </div>
-
-          {/* Right Column: Very Very Big 3D Animation */}
-          <div className="hero__right-3d">
-            <div className="hero__3d-wrapper">
-              <LogoScrollSequence frameIndex={frame} />
-            </div>
-          </div>
+          <span className="desk desk--discord" data-depth="1.4">
+            <span className="tile tile--discord"><BrandIcon name="discord" size={30} color="#fff" /></span>
+          </span>
+          <span className="desk desk--github" data-depth="0.9">
+            <span className="tile tile--github"><BrandIcon name="github" size={28} color="#fff" /></span>
+          </span>
+          <span className="desk desk--x" data-depth="1.2">
+            <span className="tile tile--x"><BrandIcon name="x" size={22} color="#fff" /></span>
+          </span>
         </div>
-      </div>
 
-      {/* ── 2. BELOW HERO: Bauhaus Section (Build What's Next in 3 Lines on Left | Zero-Hack Card on Right) ── */}
-      <div className="hero__bauhaus-section">
-        <div className="container hero__bauhaus-container">
-          {/* Left: BUILD WHAT'S NEXT in 3 Lines */}
-          <div className="hero__bauhaus-left">
-            <div className="label hero__bauhaus-label">STACKFOLK / MANIFESTO</div>
-            <div className="hero__bauhaus-headline">
-              <motion.div
-                className="hero__bauhaus-line"
-                initial={{ opacity: 0, y: 35 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.7 }}
-              >
-                BUILD
-              </motion.div>
-              <motion.div
-                className="hero__bauhaus-line hero__bauhaus-line--accent"
-                initial={{ opacity: 0, y: 35 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.7, delay: 0.12 }}
-              >
-                WHAT&apos;S
-              </motion.div>
-              <motion.div
-                className="hero__bauhaus-line"
-                initial={{ opacity: 0, y: 35 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.7, delay: 0.24 }}
-              >
-                NEXT.
-              </motion.div>
-            </div>
+        <div className="container hero__inner">
+          <div className="hero__badge hero__in" style={{ '--i': 0 }}>
+            <span className="live-dot" />
+            <span>Zero-Hack #1 · 10 January</span>
+            <span className="hero__badge-pill">Applications open</span>
           </div>
 
-          {/* Right: Zero-Hack Event Card following Bauhaus Design */}
-          <div className="hero__bauhaus-right">
-            <motion.div
-              className="hero__event-card"
-              initial={{ opacity: 0, scale: 0.96 }}
-              whileInView={{ opacity: 1, scale: 1 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.85, delay: 0.2 }}
-            >
-              <div className="hero__event-header">
-                <span className="hero__event-tag">COMMUNITY ORGANISES // 10 JAN</span>
-                <div className="hero__event-live">
-                  <span className="hero__event-live-dot" />
-                  {eventStats
-                    ? `${eventStats.seatsRemaining} / ${eventStats.maxSeats} SEATS LEFT`
-                    : 'APPLICATIONS OPEN'}
-                </div>
+          <h1 className="hero__title">
+            <span className="hero__line"><span className="hero__line-in" style={{ '--i': 1 }}>Bring the idea.</span></span>
+            <span className="hero__line"><span className="hero__line-in" style={{ '--i': 2 }}>Leave with <span className="mark">the thing.</span></span></span>
+          </h1>
+
+          <p className="hero__description hero__in" style={{ '--i': 3 }}>
+            Stackfolk is a community for people who would rather build than talk about building.
+            One room, twelve hours, 120 builders. You bring the half-finished idea, we bring the people who help you finish it.
+          </p>
+
+          {/* The idea box: type it, pick a track, go */}
+          <form className="ideabox hero__in" style={{ '--i': 4 }} onSubmit={submit}>
+            <label htmlFor="hero-idea" className="ideabox__label">What would you build in 12 hours?</label>
+            <textarea
+              id="hero-idea"
+              ref={inputRef}
+              className="ideabox__input"
+              rows={2}
+              maxLength={600}
+              value={idea}
+              onChange={(e) => setIdea(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' && !e.shiftKey) submit(e)
+              }}
+            />
+            <div className="ideabox__row">
+              <div className="ideabox__tracks" role="radiogroup" aria-label="Pick a track (optional)">
+                {tracks.map((t) => (
+                  <button
+                    key={t.label}
+                    type="button"
+                    role="radio"
+                    aria-checked={track === t.label}
+                    className="ideabox__track"
+                    style={{ '--mesh': t.mesh }}
+                    onClick={() => setTrack((cur) => (cur === t.label ? '' : t.label))}
+                  >
+                    <span className="ideabox__dot" aria-hidden="true" />
+                    {t.label}
+                  </button>
+                ))}
               </div>
-
-              <div className="hero__event-title">ZEROHACK</div>
-              <div className="hero__event-subtitle">120 Builders // 5 Tracks // 12-Hour Sprint</div>
-
-              <div className="hero__event-badge">
-                <div className="hero__event-badge-inner">
-                  <span>10 JAN</span>
-                  <span>12 HOURS</span>
-                  <span>120 BUILDERS</span>
-                </div>
-              </div>
-
-              <p className="hero__event-desc">
-                ZeroHack is a 12-hour hackathon by StackFolk, bringing together 120 aspiring developers, innovators, and problem-solvers to build, experiment, and collaborate on real-world challenges.
-              </p>
-
-              <div className="hero__event-details">
-                <div className="hero__event-detail">
-                  <span className="hero__event-detail-label">DATE &amp; TIME</span>
-                  <span>10 JAN // 09:00 — 21:00</span>
-                </div>
-                <div className="hero__event-detail">
-                  <span className="hero__event-detail-label">FORMAT</span>
-                  <span>12-Hour High-Intensity Build Sprint</span>
-                </div>
-                <div className="hero__event-detail">
-                  <span className="hero__event-detail-label">5 TRACKS</span>
-                  <span>AI Agents · Web3 · IoT · Cybersecurity · Open Innovation</span>
-                </div>
-                <div className="hero__event-detail">
-                  <span className="hero__event-detail-label">WHO</span>
-                  <span>120 Developers, Innovators &amp; Problem-Solvers</span>
-                </div>
-              </div>
-
-              <button type="button" onClick={onOpenApply} className="hero__event-cta">
-                Apply for Zero-Hack
-                <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
-                  <path d="M1 7h12M7 1l6 6-6 6" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-                </svg>
+              <button type="submit" className="ideabox__go" aria-label="Apply with this idea">
+                <Arrow />
               </button>
-            </motion.div>
-          </div>
+            </div>
+          </form>
+
+          <ul className="hero__meta hero__in" style={{ '--i': 5 }}>
+            <li><strong>{seats}</strong></li>
+            <li>Free to attend</li>
+            <li>Solo is fine</li>
+          </ul>
         </div>
       </div>
     </section>

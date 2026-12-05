@@ -1,116 +1,161 @@
-import { motion } from 'framer-motion'
+import { useEffect, useRef } from 'react'
+import { PartyPopper, MechanicalKeyboard, SpeechBubble, Trophy } from 'trazo-stickers'
+import Eyebrow from '../components/Eyebrow'
+import { onScroll } from '../lib/scroll'
 import './Program.css'
 
 const programs = [
   {
     num: '01',
-    time: '09:00 — 10:00',
-    title: 'Team Assembly',
-    desc: 'Keynote, problem track briefings, and team formation. Solo builders match with complementary engineers and designers to lock in their squads and project scope.',
-    tag: 'HOUR 01',
+    time: '09:00 to 10:00',
+    title: 'Find your team',
+    desc: 'A quick kickoff, a walk through the five tracks, then team matching. Coming solo is completely fine. Plenty of people do.',
+    tag: 'Hour 1',
+    start: 9,
+    hours: 1,
+    Sticker: PartyPopper,
   },
   {
     num: '02',
-    time: '10:00 — 14:00',
-    title: 'Building Phase',
-    desc: 'Core development sprint. Squads architect their solutions, spin up repositories, integrate APIs and hardware, and build the functional MVP.',
-    tag: 'HOURS 02–05',
+    time: '10:00 to 14:00',
+    title: 'Heads down',
+    desc: 'The big build block. Set up the repo, wire up the APIs or the hardware, and get the core of your idea actually working.',
+    tag: 'Hours 2 to 5',
+    start: 10,
+    hours: 4,
+    Sticker: MechanicalKeyboard,
   },
   {
     num: '03',
-    time: '14:00 — 18:00',
-    title: 'Mentorship Phase',
-    desc: '1-on-1 mentor check-ins and technical guidance. Industry experts stress-test architectures, assist with debugging, and help refine key product features.',
-    tag: 'HOURS 06–09',
+    time: '14:00 to 18:00',
+    title: 'Mentor rounds',
+    desc: 'Mentors come round table by table to poke holes in your plan, help you debug, and tell you what to cut so you finish on time.',
+    tag: 'Hours 6 to 9',
+    start: 14,
+    hours: 4,
+    Sticker: SpeechBubble,
   },
   {
     num: '04',
-    time: '18:00 — 21:00',
-    title: 'Presentation Phase',
-    desc: 'Code freeze, final submissions, and live stage demos. Every team showcases their working system live to the jury panel for evaluation and scoring.',
-    tag: 'HOURS 10–12',
+    time: '18:00 to 21:00',
+    title: 'Demo time',
+    desc: 'Code freezes at 19:00. Then every team gets on stage and shows the jury what they built, live. No pre-recorded videos.',
+    tag: 'Hours 10 to 12',
+    start: 18,
+    hours: 3,
+    Sticker: Trophy,
   },
 ]
 
-const vp = { once: false, amount: 0.15, margin: '0px 0px -40px 0px' }
+const hours = Array.from({ length: 13 }, (_, i) => String(9 + i).padStart(2, '0'))
 
 export default function Program() {
+  const sectionRef = useRef(null)
+  const nowRef = useRef(null)
+  const markerRef = useRef(null)
+
+  // As the section scrolls past, a "now" marker walks the day from 09:00 to 21:00
+  // and the phase it is in lights up. Written straight to the DOM, no re-renders.
+  useEffect(() => {
+    const section = sectionRef.current
+    if (!section) return
+    const cards = section.querySelectorAll('.program__card')
+    const segs = section.querySelectorAll('.program__seg')
+    let lastPhase = -1
+    let lastLabel = ''
+    let top = 0
+    let h = 1
+    const measure = () => {
+      top = section.getBoundingClientRect().top + window.scrollY
+      h = section.offsetHeight
+    }
+    measure()
+    const ro = new ResizeObserver(measure)
+    ro.observe(document.body)
+
+    const off = onScroll(({ scroll, vh }) => {
+      const p = Math.min(1, Math.max(0, (scroll + vh * 0.55 - top - h * 0.2) / (h * 0.6)))
+      const t = 9 + p * 12
+      if (markerRef.current) markerRef.current.style.left = `${(p * 100).toFixed(2)}%`
+      // Label slides from left-aligned to right-aligned so it never leaves the track
+      if (nowRef.current) nowRef.current.style.transform = `translateX(${(-p * 100).toFixed(1)}%)`
+      const phase = programs.findIndex((ph) => t >= ph.start && t < ph.start + ph.hours)
+      const idx = phase === -1 ? programs.length - 1 : phase
+      if (idx !== lastPhase) {
+        lastPhase = idx
+        cards.forEach((c, i) => c.toggleAttribute('data-now', i === idx))
+        segs.forEach((s, i) => s.toggleAttribute('data-now', i === idx))
+      }
+      const hh = Math.floor(t)
+      const mm = Math.floor((t - hh) * 60 / 15) * 15
+      const label = `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}`
+      if (label !== lastLabel && nowRef.current) {
+        lastLabel = label
+        nowRef.current.textContent = label
+      }
+    })
+    return () => {
+      off()
+      ro.disconnect()
+    }
+  }, [])
+
   return (
-    <section className="program section" id="program">
-      {/* Background accent */}
-      <div className="program__bg" />
-
+    <section className="program section section--ruled" id="program" ref={sectionRef}>
+      <span className="cross cross--l" aria-hidden="true" />
+      <span className="cross cross--r" aria-hidden="true" />
       <div className="container">
-        <motion.div
-          className="label"
-          initial={{ opacity: 0, x: -30 }}
-          whileInView={{ opacity: 1, x: 0 }}
-          viewport={vp}
-          transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-        >
-          02 / 12-HOUR HACKATHON SCHEDULE
-        </motion.div>
+        <Eyebrow num="02" data-reveal>How the day runs</Eyebrow>
 
-        <div className="program__header">
-          <motion.h2
-            className="program__headline"
-            initial={{ opacity: 0, y: 55 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={vp}
-            transition={{ duration: 1.1, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
-          >
-            12 Hours.
+        <div className="program__header sec-head">
+          <h2 className="h-section" data-reveal="rise" style={{ '--d': '60ms' }}>
+            Twelve hours.
             <br />
-            <span className="program__headline--outline">Real Shipped Systems.</span>
-          </motion.h2>
-
-          <motion.p
-            className="program__sub"
-            initial={{ opacity: 0, y: 35 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={vp}
-            transition={{ duration: 1.0, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
-          >
-            A high-intensity sprint designed to push beyond slide decks.
-            You walk in with an idea at 9 AM and walk out at 9 PM with a deployed, working prototype.
-          </motion.p>
+            <span className="dim">One working demo.</span>
+          </h2>
+          <p className="lede" data-reveal style={{ '--d': '120ms' }}>
+            You walk in at 9 AM with an idea, or with nothing at all. By 9 PM you are on stage showing
+            something that actually runs. Here is how we get you there.
+          </p>
         </div>
 
-        <div className="program__cards">
-          {programs.map((p, i) => (
-            <motion.div
-              key={p.num}
-              className="program__card"
-              initial={{ opacity: 0, y: 55 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={vp}
-              transition={{ duration: 1.0, delay: 0.15 + i * 0.14, ease: [0.16, 1, 0.3, 1] }}
-              whileHover={{ y: -8, transition: { duration: 0.3 } }}
-            >
-              <div className="program__card-top">
-                <span className="program__card-num">{p.time}</span>
-                <span className="program__card-tag">{p.tag}</span>
+        {/* Day ruler */}
+        <div className="program__ruler" data-reveal style={{ '--d': '160ms' }} aria-hidden="true">
+          <div className="program__segs">
+            {programs.map((p) => (
+              <div key={p.num} className="program__seg" style={{ flexGrow: p.hours }}>
+                <span>{p.title}</span>
               </div>
-              <h3 className="program__card-title">{p.title}</h3>
-              <p className="program__card-desc">{p.desc}</p>
-              <div className="program__card-corner" />
-            </motion.div>
-          ))}
+            ))}
+            <div className="program__now" ref={markerRef}>
+              <span className="program__now-label" ref={nowRef}>09:00</span>
+            </div>
+          </div>
+          <div className="program__ticks">
+            {hours.map((h) => (
+              <span key={h}>{h}:00</span>
+            ))}
+          </div>
         </div>
 
-        {/* Banner strip */}
-        <motion.div
-          className="program__banner"
-          initial={{ opacity: 0, scaleX: 0.9 }}
-          whileInView={{ opacity: 1, scaleX: 1 }}
-          viewport={vp}
-          transition={{ duration: 1.0, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
-        >
-          <span>ZERO-HACK #1 // 10 JAN — 12 HOURS TO BUILD, INNOVATE, AND SHIP REAL SYSTEMS.</span>
-          <a href="#hackathons" className="program__banner-link">
-            Apply now →
-          </a>
-        </motion.div>
+        <ol className="program__cards">
+          {programs.map(({ num, time, title, desc, tag, Sticker }, i) => (
+            <li key={num} className="program__card" data-reveal style={{ '--d': `${120 + i * 80}ms` }}>
+              <Sticker className="program__sticker" size={64} rotate={i % 2 ? 10 : -8} aria-hidden="true" />
+              <div className="program__card-top">
+                <span className="program__card-time">{time}</span>
+                <span className="program__card-tag">{tag}</span>
+              </div>
+              <h3 className="program__card-title">{title}</h3>
+              <p className="program__card-desc">{desc}</p>
+            </li>
+          ))}
+        </ol>
+
+        <div className="program__banner" data-reveal>
+          <span>Zero-Hack #1 · 10 January · 12 hours to build something real</span>
+          <a href="#hackathons" className="btn btn--accent btn--sm">Pick a track →</a>
+        </div>
       </div>
     </section>
   )

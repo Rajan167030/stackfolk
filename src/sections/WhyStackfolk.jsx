@@ -1,137 +1,95 @@
-import { motion } from 'framer-motion'
+import { UsersRound, Crosshair, Rocket } from 'lucide-react'
+import { WavyUnderline } from 'trazo-stickers'
+import Eyebrow from '../components/Eyebrow'
+import CountUp from '../components/CountUp'
 import './WhyStackfolk.css'
 
 const pillars = [
   {
     num: '01',
-    title: 'Collaborate with Builders',
-    desc: 'Teams form around curiosity, code, and conviction. No credentials required — your commit history is your handshake.',
-    icon: (
-      <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
-        <circle cx="10" cy="10" r="5" stroke="currentColor" strokeWidth="1.5" />
-        <circle cx="20" cy="18" r="5" stroke="currentColor" strokeWidth="1.5" />
-        <path d="M14 10h2M10 14v2" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-      </svg>
-    )
+    title: 'Find your people',
+    desc: 'Teams form around curiosity, not CVs. Nobody asks where you studied. They ask what you have built, or what you want to build next.',
+    Icon: UsersRound,
   },
   {
     num: '02',
-    title: 'Solve Real Problems',
-    desc: 'No toy prototypes. Every track addresses high-leverage bottlenecks across AI Agents, Web3, IoT, Cybersecurity, and Open Innovation.',
-    icon: (
-      <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
-        <rect x="2" y="2" width="10" height="10" stroke="currentColor" strokeWidth="1.5" />
-        <rect x="16" y="2" width="10" height="10" stroke="currentColor" strokeWidth="1.5" />
-        <rect x="2" y="16" width="10" height="10" stroke="currentColor" strokeWidth="1.5" />
-        <rect x="16" y="16" width="10" height="10" fill="currentColor" />
-      </svg>
-    )
+    title: 'Work on real problems',
+    desc: 'No toy apps for the sake of it. Every track is about something people actually struggle with, from AI agents to security to whatever you think is broken.',
+    Icon: Crosshair,
   },
   {
     num: '03',
-    title: 'Build What Matters',
-    desc: 'From ideas to impact. Walk away with deployed contracts, live testnet transactions, and systems that endure beyond the hackathon.',
-    icon: (
-      <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
-        <path d="M4 20L12 8l6 8 4-5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-        <circle cx="24" cy="6" r="3" fill="currentColor" />
-      </svg>
-    )
+    title: 'Ship something that lasts',
+    desc: 'The goal is not a slide deck. It is a working demo you can keep building on long after the lights go off.',
+    Icon: Rocket,
   },
 ]
 
-const vp = { once: false, amount: 0.15, margin: '0px 0px -40px 0px' }
+const stats = [['120', 'Builders in the room'], ['5', 'Tracks to pick from'], ['12h', 'On the clock']]
 
 export default function WhyStackfolk() {
   return (
-    <section className="why section" id="community">
-      <div className="container">
-        <div className="why__grid">
-          <div className="why__left">
-            <motion.div
-              className="label"
-              initial={{ opacity: 0, x: -30 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={vp}
-              transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-            >
-              01 / WHY STACKFOLK
-            </motion.div>
+    <section className="why section section--ruled" id="community">
+      <span className="cross cross--l" aria-hidden="true" />
+      <span className="cross cross--r" aria-hidden="true" />
+      <div className="container why__grid">
+        <div className="why__left">
+          <Eyebrow num="01" data-reveal>Why Stackfolk</Eyebrow>
 
-            <motion.h2
-              className="why__headline"
-              initial={{ opacity: 0, y: 55 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={vp}
-              transition={{ duration: 1.0, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
-            >
-              The stack is better when the builders are.
-            </motion.h2>
+          <h2 className="h-section why__headline" data-reveal="rise" style={{ '--d': '60ms' }}>
+            The stack is better when the{' '}
+            <span className="why__underlined">
+              builders
+              <WavyUnderline className="why__wave" color="#62e23b" preserveAspectRatio="none" aria-hidden="true" />
+            </span>{' '}
+            are.
+          </h2>
 
-            <motion.p
-              className="why__desc"
-              initial={{ opacity: 0, y: 35 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={vp}
-              transition={{ duration: 0.9, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
-            >
-              Stackfolk is a community for builders turning ambitious ideas into things that work.
-              We bring together 120 aspiring developers, innovators, and problem-solvers across AI Agents, Web3, IoT, Cybersecurity, and Open Innovation to build, experiment, and collaborate on real-world challenges.
-            </motion.p>
+          <p className="lede why__desc" data-reveal style={{ '--d': '120ms' }}>
+            We are not a course and we are not a networking mixer. Stackfolk is where people who make
+            things find other people who make things, and then actually make something together.
+          </p>
 
-            {/* Stats */}
-            <div className="why__stats">
-              {[['120', 'Builders'], ['5', 'Tracks'], ['12h', 'Sprint Focus']].map(([num, label], i) => (
-                <motion.div
-                  key={label}
-                  className="why__stat"
-                  initial={{ opacity: 0, y: 30 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={vp}
-                  transition={{ duration: 0.8, delay: 0.25 + i * 0.12, ease: [0.16, 1, 0.3, 1] }}
-                >
-                  <div className="why__stat-num">{num}</div>
-                  <div className="why__stat-label">{label}</div>
-                </motion.div>
-              ))}
-            </div>
-
-            <motion.a
-              href="#hackathons"
-              className="why__cta-circle"
-              initial={{ scale: 0, rotate: -25 }}
-              whileInView={{ scale: 1, rotate: 0 }}
-              viewport={vp}
-              transition={{ duration: 0.9, delay: 0.35, ease: [0.16, 1, 0.3, 1] }}
-              whileHover={{ scale: 1.14, rotate: 8, transition: { duration: 0.3 } }}
-            >
-              <span>JOIN</span>
-              <span>NOW</span>
-            </motion.a>
-          </div>
-
-          <div className="why__right">
-            {pillars.map((p, i) => (
-              <motion.div
-                key={p.num}
-                className="why__pillar card"
-                initial={{ opacity: 0, x: 45 }}
-                whileInView={{ opacity: 1, x: 0 }}
-                viewport={vp}
-                transition={{ duration: 0.9, delay: 0.15 + i * 0.14, ease: [0.16, 1, 0.3, 1] }}
-                whileHover={{ x: 6, transition: { duration: 0.3 } }}
-              >
-                <div className="why__pillar-top">
-                  <span className="why__pillar-num">{p.num}</span>
-                  <div className="why__pillar-icon">{p.icon}</div>
-                </div>
-                <div className="why__pillar-divider" />
-                <h3 className="why__pillar-title">{p.title}</h3>
-                <p className="why__pillar-desc">{p.desc}</p>
-              </motion.div>
+          <div className="why__stats" data-reveal style={{ '--d': '180ms' }}>
+            {stats.map(([num, label]) => (
+              <div key={label} className="why__stat">
+                <div className="why__stat-num"><CountUp value={num} /></div>
+                <div className="why__stat-label">{label}</div>
+              </div>
             ))}
+
+            <a href="#hackathons" className="why__badge" aria-label="Join now" data-loop>
+              <svg viewBox="0 0 120 120" className="why__badge-ring" aria-hidden="true">
+                <defs>
+                  <path id="why-ring" d="M60,60 m-44,0 a44,44 0 1,1 88,0 a44,44 0 1,1 -88,0" />
+                </defs>
+                <text>
+                  <textPath href="#why-ring" startOffset="0">JOIN NOW • JOIN NOW • JOIN NOW • </textPath>
+                </text>
+              </svg>
+              <span className="why__badge-core">
+                <svg width="18" height="18" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+                  <path d="M3 11 11 3M5 3h6v6" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              </span>
+            </a>
           </div>
         </div>
+
+        <ol className="why__pillars">
+          {pillars.map(({ num, title, desc, Icon }, i) => (
+            <li key={num} className="why__pillar" data-reveal style={{ '--d': `${100 + i * 90}ms` }}>
+              <div className="why__pillar-icon"><Icon size={22} strokeWidth={1.75} /></div>
+              <div>
+                <div className="why__pillar-top">
+                  <h3 className="why__pillar-title">{title}</h3>
+                  <span className="why__pillar-num">{num}</span>
+                </div>
+                <p className="why__pillar-desc">{desc}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
       </div>
     </section>
   )

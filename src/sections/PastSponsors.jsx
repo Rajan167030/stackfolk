@@ -1,4 +1,7 @@
-import { motion } from 'framer-motion'
+/* eslint-disable react/prop-types */
+import { PartyPopper } from 'trazo-stickers'
+import Eyebrow from '../components/Eyebrow'
+import Arrow from '../components/Arrow'
 import './PastSponsors.css'
 
 const track1 = [
@@ -47,135 +50,60 @@ const track3 = [
   { name: 'B-Monogram', logo: '/sponsors/hd/b-monogram.svg', category: 'Brand Partner' },
 ]
 
-const vp = { once: false, amount: 0.15, margin: '0px 0px -40px 0px' }
+function Rail({ items, reverse, duration }) {
+  return (
+    <div className={`rail ${reverse ? 'rail--reverse' : ''}`} data-loop style={{ '--dur': `${duration}s` }}>
+      <div className="rail__track">
+        {[0, 1].map((copy) => (
+          <ul key={copy} className="rail__list" aria-hidden={copy === 1 || undefined}>
+            {items.map((s) => (
+              <li key={s.name} className="logo-tile">
+                <img src={s.logo} alt={copy === 0 ? s.name : ''} title={s.name} loading="lazy" decoding="async" />
+              </li>
+            ))}
+          </ul>
+        ))}
+      </div>
+    </div>
+  )
+}
 
 export default function PastSponsors() {
   return (
-    <section className="past-sponsors section" id="past-sponsors">
+    <section className="past-sponsors section section--ruled" id="past-sponsors">
+      <span className="cross cross--l" aria-hidden="true" />
+      <span className="cross cross--r" aria-hidden="true" />
+      <div className="container past-sponsors__head">
+        <Eyebrow num="05" data-reveal>Who has backed us</Eyebrow>
+        <h2 className="h-section" data-reveal="rise" style={{ '--d': '60ms' }}>
+          Good company
+          <br />
+          <span className="dim">to keep.</span>
+        </h2>
+        <p className="lede" data-reveal style={{ '--d': '120ms' }}>
+          Banks, startups, investors, media and the snack people who kept everyone going.
+          These are the folks who have supported our events so far.
+        </p>
+      </div>
+
+      <div className="past-sponsors__rails" data-reveal style={{ '--d': '160ms' }}>
+        <Rail items={track1} duration={70} />
+        <Rail items={track2} duration={80} reverse />
+        <Rail items={track3} duration={75} />
+      </div>
+
       <div className="container">
-        {/* Header */}
-        <div className="past-sponsors__header">
-          <motion.div
-            className="label"
-            initial={{ opacity: 0, x: -30 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={vp}
-            transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-          >
-            05 / PAST SPONSORS &amp; SUPPORTERS
-          </motion.div>
-
-          <motion.h2
-            className="past-sponsors__headline"
-            initial={{ opacity: 0, y: 55 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={vp}
-            transition={{ duration: 1.1, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
-          >
-            Backed by forward-thinking
-            <br />
-            <span className="past-sponsors__accent">partners &amp; sponsors.</span>
-          </motion.h2>
-
-          <motion.p
-            className="past-sponsors__sub"
-            initial={{ opacity: 0, y: 35 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={vp}
-            transition={{ duration: 1.0, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
-          >
-            A proven track record of collaborating with leading financial institutions, tech enterprises,
-            venture capital firms, and innovation hubs across India.
-          </motion.p>
-        </div>
-      </div>
-
-      {/* ── Continuous Display Hoarding — Flowing Left to Right with Faster Pace ── */}
-      <div className="past-sponsors__hoarding-viewport">
-        {/* Track 1 */}
-        <div className="past-sponsors__hoarding-track past-sponsors__hoarding-track--speed1">
-          {[...track1, ...track1].map((s, idx) => (
-            <div key={`t1-${idx}`} className="past-sponsors__hoarding-card">
-              <div className="past-sponsors__card-canvas">
-                <img
-                  src={s.logo}
-                  alt={s.name}
-                  className="past-sponsors__hoarding-img"
-                  loading="lazy"
-                />
-              </div>
-              <div className="past-sponsors__card-footer">
-                <span className="past-sponsors__card-name">{s.name}</span>
-                <span className="past-sponsors__card-tag">{s.category}</span>
-              </div>
-            </div>
-          ))}
-        </div>
-
-        {/* Track 2 */}
-        <div className="past-sponsors__hoarding-track past-sponsors__hoarding-track--speed2">
-          {[...track2, ...track2].map((s, idx) => (
-            <div key={`t2-${idx}`} className="past-sponsors__hoarding-card">
-              <div className="past-sponsors__card-canvas">
-                <img
-                  src={s.logo}
-                  alt={s.name}
-                  className="past-sponsors__hoarding-img"
-                  loading="lazy"
-                />
-              </div>
-              <div className="past-sponsors__card-footer">
-                <span className="past-sponsors__card-name">{s.name}</span>
-                <span className="past-sponsors__card-tag">{s.category}</span>
-              </div>
-            </div>
-          ))}
-        </div>
-
-        {/* Track 3 */}
-        <div className="past-sponsors__hoarding-track past-sponsors__hoarding-track--speed3">
-          {[...track3, ...track3].map((s, idx) => (
-            <div key={`t3-${idx}`} className="past-sponsors__hoarding-card">
-              <div className="past-sponsors__card-canvas">
-                <img
-                  src={s.logo}
-                  alt={s.name}
-                  className="past-sponsors__hoarding-img"
-                  loading="lazy"
-                />
-              </div>
-              <div className="past-sponsors__card-footer">
-                <span className="past-sponsors__card-name">{s.name}</span>
-                <span className="past-sponsors__card-tag">{s.category}</span>
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      {/* Bottom CTA Box */}
-      <div className="container" style={{ marginTop: '48px' }}>
-        <motion.div
-          className="past-sponsors__cta-box"
-          initial={{ opacity: 0, y: 25 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={vp}
-          transition={{ duration: 0.9, delay: 0.25, ease: [0.16, 1, 0.3, 1] }}
-        >
-          <div className="past-sponsors__cta-left">
-            <span className="past-sponsors__cta-badge">ZERO-HACK PARTNERSHIPS</span>
-            <p className="past-sponsors__cta-title">Want to sponsor or partner with Zero-Hack?</p>
+        <div className="partner-cta" data-reveal>
+          <PartyPopper className="partner-cta__sticker" size={56} rotate={-10} aria-hidden="true" />
+          <div className="partner-cta__text">
+            <span className="partner-cta__badge">Partner with Zero-Hack</span>
+            <p className="partner-cta__title">Want your logo up here next time? Let us talk.</p>
           </div>
-          <a
-            href="mailto:contact@stackfolk.com?subject=Zero-Hack%20Partner%20Inquiry"
-            className="btn-primary"
-          >
-            <span>Partner with us</span>
-            <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
-              <path d="M1 7h12M7 1l6 6-6 6" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
+          <a href="mailto:contact@stackfolk.com?subject=Zero-Hack%20Partner%20Inquiry" className="btn btn--dark">
+            Partner with us
+            <Arrow />
           </a>
-        </motion.div>
+        </div>
       </div>
     </section>
   )

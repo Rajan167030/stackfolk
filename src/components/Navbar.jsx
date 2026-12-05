@@ -1,114 +1,125 @@
 /* eslint-disable react/prop-types */
-import { useState, useEffect } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
-import { Menu, X } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
+import Arrow from './Arrow'
+import { onScroll } from '../lib/scroll'
 import './Navbar.css'
 
 const navLinks = [
-  { label: 'Zero-Hack', href: '#hackathons' },
-  { label: '12H Schedule', href: '#program' },
-  { label: 'Why Stackfolk', href: '#community' },
-  { label: 'Partners', href: '#sponsors' },
-  { label: 'Past Events', href: '#past-events' },
+  { label: 'The event', href: '#event' },
+  { label: 'Why us', href: '#community' },
+  { label: 'The day', href: '#program' },
+  { label: 'Tracks', href: '#hackathons' },
+  { label: 'Past events', href: '#past-events' },
   { label: 'FAQ', href: '#faq' },
 ]
 
 export default function Navbar({ onOpenApply }) {
   const [scrolled, setScrolled] = useState(false)
-  const [mobileOpen, setMobileOpen] = useState(false)
+  const [hidden, setHidden] = useState(false)
+  const [open, setOpen] = useState(false)
+  const [current, setCurrent] = useState('')
+  const barRef = useRef(null)
 
+  // Scroll state: shadow once scrolled, tuck away while scrolling down, progress line.
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 40)
-    window.addEventListener('scroll', onScroll)
-    return () => window.removeEventListener('scroll', onScroll)
+    let lastY = 0
+    return onScroll(({ scroll, vh }) => {
+      setScrolled(scroll > 24)
+      if (Math.abs(scroll - lastY) > 6) {
+        setHidden(scroll > lastY && scroll > vh * 0.9)
+        lastY = scroll
+      }
+      const max = document.documentElement.scrollHeight - vh
+      barRef.current?.style.setProperty('--progress', max > 0 ? (scroll / max).toFixed(4) : 0)
+    })
   }, [])
 
+  // Which section sits under the middle of the screen right now (none over the hero)
+  useEffect(() => {
+    let spans = []
+    const measure = () => {
+      spans = navLinks
+        .map((l) => document.querySelector(l.href))
+        .filter(Boolean)
+        .map((el) => {
+          const r = el.getBoundingClientRect()
+          return { id: `#${el.id}`, top: r.top + window.scrollY, bottom: r.bottom + window.scrollY }
+        })
+    }
+    measure()
+    const ro = new ResizeObserver(measure)
+    ro.observe(document.body)
+    const off = onScroll(({ scroll, vh }) => {
+      const line = scroll + (vh || window.innerHeight) * 0.45
+      const hit = spans.find((s) => line >= s.top && line < s.bottom)
+      setCurrent(hit ? hit.id : '')
+    })
+    return () => {
+      off()
+      ro.disconnect()
+    }
+  }, [])
+
+  useEffect(() => {
+    if (!open) return
+    const onKey = (e) => e.key === 'Escape' && setOpen(false)
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [open])
+
   return (
-    <motion.nav
-      className={`navbar ${scrolled ? 'navbar--scrolled' : ''}`}
-      initial={{ y: -80, opacity: 0 }}
-      animate={{ y: 0, opacity: 1 }}
-      transition={{ duration: 1.0, ease: [0.16, 1, 0.3, 1] }}
-    >
-      <div className="navbar__inner">
-        {/* Logo */}
-        <a href="#" className="navbar__logo">
-          <img src="/logo.png" alt="Stackfolk" className="navbar__logo-img" />
+    <header className={`nav ${scrolled ? 'nav--scrolled' : ''} ${open ? 'nav--open' : ''} ${hidden && !open ? 'nav--hidden' : ''}`}>
+      <nav className="nav__bar" aria-label="Main">
+        <a href="#hero" className="nav__logo" aria-label="Stackfolk home">
+          <img src="/logo-dark.png" alt="Stackfolk" width="1225" height="250" />
         </a>
 
-        {/* Desktop links */}
-        <ul className="navbar__links">
+        <ul className="nav__links">
           {navLinks.map((link) => (
             <li key={link.label}>
-              <a href={link.href} className="navbar__link">
-                {link.label}
-                <span className="navbar__link-underline" />
-              </a>
+              <a href={link.href} className="nav__link" aria-current={current === link.href ? 'true' : undefined}>{link.label}</a>
             </li>
           ))}
         </ul>
 
-        {/* CTA */}
-        <div className="navbar__cta">
-          <button type="button" onClick={onOpenApply} className="btn-primary">
-            <span>Apply Zero-Hack</span>
-            <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
-              <path d="M1 7h12M7 1l6 6-6 6" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
-            </svg>
+        <div className="nav__end">
+          <button type="button" onClick={onOpenApply} className="btn btn--dark btn--sm nav__cta">
+            Apply now
+            <Arrow />
+          </button>
+          <button
+            type="button"
+            className="nav__toggle"
+            onClick={() => setOpen((v) => !v)}
+            aria-expanded={open}
+            aria-controls="nav-menu"
+            aria-label={open ? 'Close menu' : 'Open menu'}
+          >
+            <span /><span />
           </button>
         </div>
+        <span className="nav__progress" ref={barRef} aria-hidden="true" />
+      </nav>
 
-        {/* Mobile toggle */}
+      <div id="nav-menu" className="nav__menu" hidden={!open}>
+        {navLinks.map((link, i) => (
+          <a key={link.label} href={link.href} className="nav__menu-link" onClick={() => setOpen(false)}>
+            <span className="nav__menu-num">0{i + 1}</span>
+            {link.label}
+          </a>
+        ))}
         <button
-          className="navbar__mobile-toggle"
-          onClick={() => setMobileOpen(!mobileOpen)}
-          aria-label="Toggle menu"
+          type="button"
+          className="btn btn--dark nav__menu-cta"
+          onClick={() => {
+            setOpen(false)
+            onOpenApply?.()
+          }}
         >
-          {mobileOpen ? <X size={22} /> : <Menu size={22} />}
+          Apply for Zero-Hack
+          <Arrow />
         </button>
       </div>
-
-      {/* Mobile menu */}
-      <AnimatePresence>
-        {mobileOpen && (
-          <motion.div
-            className="navbar__mobile-menu"
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: 'auto' }}
-            exit={{ opacity: 0, height: 0 }}
-            transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-          >
-            {navLinks.map((link, i) => (
-              <motion.a
-                key={link.label}
-                href={link.href}
-                className="navbar__mobile-link"
-                initial={{ opacity: 0, x: -20 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ delay: i * 0.06 }}
-                onClick={() => setMobileOpen(false)}
-              >
-                <span className="navbar__mobile-num">0{i + 1}</span>
-                {link.label}
-              </motion.a>
-            ))}
-            <motion.button
-              type="button"
-              className="btn-primary"
-              style={{ marginTop: '16px', alignSelf: 'flex-start' }}
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ delay: 0.35 }}
-              onClick={() => {
-                setMobileOpen(false)
-                onOpenApply?.()
-              }}
-            >
-              <span>Join the Stack</span>
-            </motion.button>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </motion.nav>
+    </header>
   )
 }
