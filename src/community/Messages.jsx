@@ -36,9 +36,13 @@ export function Conversation({ handle }) {
   const [wall, wallPicker] = useWallpaper()
   const { start, busy: onCall } = useCalls()
   const seen = useRef('')
+  const parentMap = useRef(new Map())
   const [replyingTo, setReplyingTo] = useState(null)
   const clearReply = () => setReplyingTo(null)
   const { data, error, setError, box, onScroll, toEnd, load, older, send } = useThread(`/me/messages/${handle}`, 6, (res) => {
+    for (const m of res.messages) {
+      parentMap.current.set(m.id, { id: m.id, text: m.text, photo: m.photo, mine: m.mine })
+    }
     const last = res.messages.findLast((m) => !m.mine)?.id || ''
     if (last === seen.current) return
     seen.current = last
@@ -95,8 +99,8 @@ export function Conversation({ handle }) {
             const newDay = !before || day.format(new Date(before.at)) !== day.format(at)
             const joined = !newDay && !before.call && before.mine === m.mine && at - new Date(before.at) < 300_000
             const CallIcon = m.call === 'missed' ? PhoneMissed : Phone
-            const parent = m.replyTo ? messages.find((p) => p.id === m.replyTo) : null
-            const replying = replyingTo && replyingTo.id === m.id && !m.mine
+            const parent = m.replyTo ? messages.find((p) => p.id === m.replyTo) || parentMap.current.get(m.replyTo) : null
+            const replying = replyingTo && replyingTo.id === m.id
             return (
               <div key={m.id} className={`cm-msg ${m.mine ? 'is-mine' : ''} ${joined ? 'is-joined' : ''} ${m.call ? 'is-call' : ''}`}>
                 {newDay && <p className="cm-chat__chip">{day.format(at)}</p>}
@@ -113,8 +117,8 @@ export function Conversation({ handle }) {
                       <span className="sr-only">{m.mine ? 'You: ' : `${name}: `}</span>
                       {m.photo && <Photo id={m.photo} from={m.mine ? 'you' : name} onLoad={toEnd} />}
                       {m.text && <p className="cm-msg__text">{withLinks(m.text)}</p>}
-                      {!m.mine && (
-                        <button type="button" className={`cm-reply-btn${replying ? ' is-on' : ''}`} onClick={(e) => { e.stopPropagation(); setReplyingTo(replying ? null : { id: m.id, text: m.text, photo: m.photo, author: name, mine: false }) }} aria-label="Reply to this message">Reply</button>
+                      {!m.call && (
+                        <button type="button" className={`cm-reply-btn${replying ? ' is-on' : ''}`} onClick={(e) => { e.stopPropagation(); setReplyingTo(replying ? null : { id: m.id, text: m.text, photo: m.photo, author: m.mine ? 'You' : name, mine: m.mine }) }} aria-label="Reply to this message">Reply</button>
                       )}
                       <time dateTime={m.at}>{time.format(at)}</time>
                     </div>

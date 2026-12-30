@@ -59,9 +59,10 @@ type messageReport struct {
 }
 
 type line struct {
-	Theirs bool   `bson:"theirs" json:"theirs"` // written by the reported member
-	Text   string `bson:"text" json:"text"`
-	Photo  string `bson:"photo" json:"photo"`
+	Theirs   bool   `bson:"theirs" json:"theirs"` // written by the reported member
+	Text     string `bson:"text" json:"text"`
+	Photo    string `bson:"photo" json:"photo"`
+	ReplyTo  string `bson:"replyTo,omitempty" json:"replyTo,omitempty"` // the message this line answers
 }
 
 func chatID(a, b string) string { return min(a, b) + ":" + max(a, b) }
@@ -474,6 +475,9 @@ func (s *Server) sendMessage(r *request, m *member) error {
 		if err != nil {
 			return err
 		}
+		if parent.Call != "" {
+			return fail(400, "Cannot reply to a call record.")
+		}
 	}
 	photo := ""
 	if data := str(r.body["photo"]); data != "" {
@@ -571,7 +575,7 @@ func (s *Server) reportChat(r *request, m *member) error {
 	slices.Reverse(list)
 	rep := messageReport{ID: m.ID + ":" + who.ID, MemberID: m.ID, AboutID: who.ID, Reason: r.body.text("reason", 300), CreatedAt: time.Now()}
 	for _, v := range list {
-		rep.Lines = append(rep.Lines, line{v.From == who.ID, v.Text, v.Photo})
+		rep.Lines = append(rep.Lines, line{v.From == who.ID, v.Text, v.Photo, v.ReplyTo})
 	}
 	if _, err := s.db.messageReports.ReplaceOne(ctx, bson.M{"_id": rep.ID}, rep, options.Replace().SetUpsert(true)); err != nil {
 		return err

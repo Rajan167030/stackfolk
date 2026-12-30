@@ -512,7 +512,7 @@ button.cm-chat__chip:hover { background: var(--line-2); text-decoration: underli
 .cm-msg.is-joined { margin-top: 3px; }
 .cm-msg.is-mine { align-items: flex-end; }
 .cm-msg:first-child, .cm-chat__box > button + .cm-msg { margin-top: auto; }
-.cm-msg__bubble { position: relative; max-width: min(80%, 480px); padding: 8px 13px 6px; border-radius: 6px 19px 19px 19px; background: #eeefeb; color: #161a15; }
+.cm-msg__bubble { position: relative; max-width: min(80%, 480px); padding: 8px 44px 6px; border-radius: 6px 19px 19px 19px; background: #eeefeb; color: #161a15; }
 .cm-msg.is-joined .cm-msg__bubble { border-radius: 19px; }
 .cm-msg.is-mine .cm-msg__bubble { border-radius: 19px 6px 19px 19px; background: #a9ef91; }
 .cm-msg.is-mine.is-joined .cm-msg__bubble { border-radius: 19px; }

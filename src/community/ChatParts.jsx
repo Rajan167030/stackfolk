@@ -136,19 +136,20 @@ export function MessageForm({ label, placeholder, photos, replyTo, onSend, onCle
     }
   }
   const clearReply = () => {
-    setText('')
-    setPhoto('')
     onClearReply?.()
   }
   const send = async (e) => {
     e.preventDefault()
     if (busy || empty) return
     setBusy(true)
-    const body = { text, ...(photo ? { photo } : {}), ...(replyTo?.id ? { replyTo: replyTo.id } : {}) }
+    const sendReplyTo = replyTo?.id
+    const body = { text, ...(photo ? { photo } : {}), ...(sendReplyTo ? { replyTo: sendReplyTo } : {}) }
     if (await onSend(body)) {
       setText('')
       setPhoto('')
-      onClearReply?.()
+      if (replyTo?.id === sendReplyTo) {
+        onClearReply?.()
+      }
       if (input.current) input.current.style.height = 'auto'
     }
     setBusy(false)
