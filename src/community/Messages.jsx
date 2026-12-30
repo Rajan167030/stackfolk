@@ -36,6 +36,8 @@ export function Conversation({ handle }) {
   const [wall, wallPicker] = useWallpaper()
   const { start, busy: onCall } = useCalls()
   const seen = useRef('')
+  const [replyingTo, setReplyingTo] = useState(null)
+  const clearReply = () => setReplyingTo(null)
   const { data, error, setError, box, onScroll, toEnd, load, older, send } = useThread(`/me/messages/${handle}`, 6, (res) => {
     const last = res.messages.findLast((m) => !m.mine)?.id || ''
     if (last === seen.current) return
@@ -93,9 +95,17 @@ export function Conversation({ handle }) {
             const newDay = !before || day.format(new Date(before.at)) !== day.format(at)
             const joined = !newDay && !before.call && before.mine === m.mine && at - new Date(before.at) < 300_000
             const CallIcon = m.call === 'missed' ? PhoneMissed : Phone
+            const parent = m.replyTo ? messages.find((p) => p.id === m.replyTo) : null
+            const replying = replyingTo && replyingTo.id === m.id && !m.mine
             return (
               <div key={m.id} className={`cm-msg ${m.mine ? 'is-mine' : ''} ${joined ? 'is-joined' : ''} ${m.call ? 'is-call' : ''}`}>
                 {newDay && <p className="cm-chat__chip">{day.format(at)}</p>}
+                {m.replyTo && !m.call && (
+                  <div className="cm-msg__reply">
+                    <span className="cm-meta cm-reply__label">Replying to {parent ? (parent.mine ? 'You' : name) : ''}</span>
+                    <span className="cm-reply__text">{parent ? (parent.photo ? '[photo]' : parent.text) : 'an earlier message'}</span>
+                  </div>
+                )}
                 {m.call
                   ? <p className="cm-chat__chip"><CallIcon size={14} aria-hidden="true" />{m.mine ? 'You called. ' : `${name} called. `}{m.text}, {time.format(at)}</p>
                   : (
@@ -103,6 +113,9 @@ export function Conversation({ handle }) {
                       <span className="sr-only">{m.mine ? 'You: ' : `${name}: `}</span>
                       {m.photo && <Photo id={m.photo} from={m.mine ? 'you' : name} onLoad={toEnd} />}
                       {m.text && <p className="cm-msg__text">{withLinks(m.text)}</p>}
+                      {!m.mine && (
+                        <button type="button" className={`cm-reply-btn${replying ? ' is-on' : ''}`} onClick={(e) => { e.stopPropagation(); setReplyingTo(replying ? null : { id: m.id, text: m.text, photo: m.photo, author: name, mine: false }) }} aria-label="Reply to this message">Reply</button>
+                      )}
                       <time dateTime={m.at}>{time.format(at)}</time>
                     </div>
                   )}
@@ -111,7 +124,7 @@ export function Conversation({ handle }) {
           })}
         </div>
         {error && <p className="cm-error" role="alert">{error}</p>}
-        {data && (data.closed ? <p className="cm-chat__closed">{data.closed}</p> : <MessageForm label={`Message to ${name}`} placeholder="Write a message" photos={data.photos} onSend={send} onError={setError} />)}
+        {data && (data.closed ? <p className="cm-chat__closed">{data.closed}</p> : <MessageForm label={`Message to ${name}`} placeholder="Write a message" photos={data.photos} replyTo={replyingTo} onClearReply={clearReply} onSend={send} onError={setError} />)}
       </div>
     </div>
   )

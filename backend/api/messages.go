@@ -42,6 +42,7 @@ type message struct {
 	Text      string    `bson:"text"`
 	Photo     string    `bson:"photo,omitempty"` // id of a private picture
 	Call      string    `bson:"call,omitempty"`  // "missed" or "done" for the line a call leaves behind
+	ReplyTo   string    `bson:"replyTo,omitempty"` // the message this one answers, within the same chat
 	Read      bool      `bson:"read"`
 	CreatedAt time.Time `bson:"createdAt"`
 }
@@ -443,7 +444,7 @@ func (s *Server) conversation(r *request, m *member) error {
 }
 
 func messageJSON(v *message, viewer string) object {
-	return object{"id": v.ID, "text": v.Text, "photo": v.Photo, "call": v.Call, "mine": v.From == viewer, "at": iso(&v.CreatedAt)}
+	return object{"id": v.ID, "text": v.Text, "photo": v.Photo, "call": v.Call, "replyTo": v.ReplyTo, "mine": v.From == viewer, "at": iso(&v.CreatedAt)}
 }
 
 func (s *Server) sendMessage(r *request, m *member) error {
@@ -463,6 +464,17 @@ func (s *Server) sendMessage(r *request, m *member) error {
 		return err
 	}
 	id := chatID(m.ID, who.ID)
+	replyTo := str(r.body["replyTo"])
+	if replyTo != "" {
+		var parent message
+		err := s.db.messages.FindOne(ctx, bson.M{"_id": replyTo, "chat": id}).Decode(&parent)
+		if errors.Is(err, mongo.ErrNoDocuments) {
+			return fail(404, "That message is not here any more.")
+		}
+		if err != nil {
+			return err
+		}
+	}
 	photo := ""
 	if data := str(r.body["photo"]); data != "" {
 		a, err := s.access(ctx, m, who)
@@ -498,7 +510,7 @@ func (s *Server) sendMessage(r *request, m *member) error {
 		if a, err := s.access(ctx, m, who); err != nil || a.closed != "" {
 			return refusal(err, a.closed)
 		}
-		v = message{ID: newID(), Chat: id, From: m.ID, To: who.ID, Text: text, Photo: photo, CreatedAt: time.Now().Truncate(time.Millisecond)}
+		v = message{ID: newID(), Chat: id, From: m.ID, To: who.ID, Text: text, Photo: photo, ReplyTo: replyTo, CreatedAt: time.Now().Truncate(time.Millisecond)}
 		short := or(text, "Photo")
 		var before chat
 		err := s.db.chats.FindOne(ctx, bson.M{"_id": id}).Decode(&before)

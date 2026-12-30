@@ -115,7 +115,7 @@ export function Photo({ id, from, onLoad }) {
   )
 }
 
-export function MessageForm({ label, placeholder, photos, onSend, onError }) {
+export function MessageForm({ label, placeholder, photos, replyTo, onSend, onClearReply, onError }) {
   const [text, setText] = useState('')
   const [photo, setPhoto] = useState('')
   const [busy, setBusy] = useState(false)
@@ -135,13 +135,20 @@ export function MessageForm({ label, placeholder, photos, onSend, onError }) {
       setBusy(false)
     }
   }
+  const clearReply = () => {
+    setText('')
+    setPhoto('')
+    onClearReply?.()
+  }
   const send = async (e) => {
     e.preventDefault()
     if (busy || empty) return
     setBusy(true)
-    if (await onSend(photo ? { text, photo } : { text })) {
+    const body = { text, ...(photo ? { photo } : {}), ...(replyTo?.id ? { replyTo: replyTo.id } : {}) }
+    if (await onSend(body)) {
       setText('')
       setPhoto('')
+      onClearReply?.()
       if (input.current) input.current.style.height = 'auto'
     }
     setBusy(false)
@@ -155,6 +162,13 @@ export function MessageForm({ label, placeholder, photos, onSend, onError }) {
   return (
     <form className="cm-chat__form" onSubmit={send}>
       {photo && <div className="cm-chat__photo"><img src={`data:image/jpeg;base64,${photo}`} alt="The photo you are about to send" /><button type="button" onClick={() => setPhoto('')} aria-label="Remove photo"><X size={16} aria-hidden="true" /></button></div>}
+      {replyTo && (
+        <div className="cm-chat__reply">
+          <span className="cm-meta cm-reply__label">Replying to {replyTo.author}</span>
+          <span className="cm-reply__text">{replyTo.photo ? '[photo]' : replyTo.text}</span>
+          <button type="button" onClick={clearReply} aria-label="Remove reply"><X size={16} aria-hidden="true" /></button>
+        </div>
+      )}
       {photos && (
         <label className="cm-act cm-chat__add" title="Send a photo">
           <ImagePlus size={21} aria-hidden="true" /><span className="sr-only">Add a photo</span>

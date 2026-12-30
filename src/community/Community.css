@@ -773,3 +773,45 @@ button.cm-chat__chip:hover { background: var(--line-2); text-decoration: underli
   .cm--auth .cm-main { padding-bottom: 90px; }
   .cm-auth .cm-sign { padding-block: 24px; }
 }
+
+/* Replying to an individual message */
+.cm-reply-btn {
+  position: absolute;
+  top: 6px;
+  right: 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 22px;
+  padding: 0 7px;
+  border-radius: 10px;
+  border: 0;
+  background: var(--paper);
+  box-shadow: inset 0 0 0 1px var(--line-2);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--muted);
+  cursor: pointer;
+}
+.cm-reply-btn:hover { color: var(--ink); background: var(--line); }
+.cm-reply-btn.is-on { color: var(--accent-ink); box-shadow: inset 0 0 0 1px var(--accent-ink); }
+
+.cm-msg__reply { margin: 0 0 8px 0; font-size: 12.5px; }
+.cm-reply__label { color: var(--muted); }
+.cm-reply__text { color: var(--ink); overflow-wrap: anywhere; white-space: pre-wrap; }
+
+.cm-chat__reply {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0 0 8px 0;
+  padding: 6px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--line-2);
+  background: var(--paper);
+}
+.cm-chat__reply .cm-reply__label { font-size: 11.5px; }
+.cm-chat__reply .cm-reply__text { flex: 1; min-width: 0; overflow-wrap: anywhere; white-space: pre-wrap; }
+.cm-chat__reply button { flex-shrink: 0; background: none; border: 0; padding: 2px; color: var(--muted); cursor: pointer; }
+.cm-chat__reply button:hover { color: var(--ink); background: var(--line); border-radius: 6px; }
