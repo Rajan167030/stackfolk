@@ -7,6 +7,7 @@ import Avatar from './Avatar'
 import { FollowButton } from './Builders'
 import { Medal } from './Career'
 import Link from './Link'
+import Marks from './Marks'
 import Tick, { OfficialPill } from './Tick'
 
 const cardCache = new Map()
@@ -76,9 +77,11 @@ export default function BuilderHover({ handle, user, children }) {
                 {shown?.badge && <Medal badge={shown.badge} small />}
               </Link>
               <span className="cm-meta">@{handle}{card?.level ? ` · ${card.level}` : ''}</span>
-              <OfficialPill user={shown || handle} />
+              <OfficialPill user={shown} />
             </div>
           </div>
+
+          <Marks list={card?.marks} size={24} />
 
           {card?.headline && <p className="cm-hovercard__head">{card.headline}</p>}
 

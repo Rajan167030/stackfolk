@@ -160,6 +160,15 @@ type githubInfo struct {
 	CommitDays         int           `json:"commitDays"`
 	TotalContributions int           `json:"totalContributions"`
 	LatestCommit       *githubCommit `json:"latestCommit,omitempty"`
+	Proven bool `json:"proven"`
+}
+
+func (m *member) githubInfo() *githubInfo {
+	if m.GitHub == "" {
+		return nil
+	}
+	return &githubInfo{Username: m.GitHub, SyncedAt: iso(m.GitHubSyncedAt), CommitDays: len(m.GitHubDays),
+		TotalContributions: m.GitHubTotal, LatestCommit: m.GitHubCommit, Proven: m.GitHubProven}
 }
 
 var (
@@ -529,12 +538,15 @@ func (s *Server) connectGitHub(r *request, m *member) error {
 		}
 	}
 	if username == "" {
-		_, err := s.db.members.UpdateOne(ctx, bson.M{"_id": m.ID}, bson.M{"$unset": bson.M{"github": "", "githubDays": "", "githubTotal": "", "githubCommit": "", "githubSyncedAt": ""}})
+		_, err := s.db.members.UpdateOne(ctx, bson.M{"_id": m.ID}, bson.M{"$unset": bson.M{"github": "", "githubDays": "", "githubTotal": "", "githubCommit": "", "githubSyncedAt": "", "githubProven": ""}})
 		if err != nil {
 			return err
 		}
 		m.GitHub, m.GitHubDays, m.GitHubTotal, m.GitHubCommit, m.GitHubSyncedAt = "", nil, 0, nil, nil
-		s.cardCache.del(m.Handle)
+		m.GitHubProven = false
+		if err := s.dropTick(ctx, m, "blue"); err != nil {
+			return err
+		}
 		return r.json(200, object{"user": m.own(), "github": nil})
 	}
 	if !ghUserRe.MatchString(username) {
@@ -545,17 +557,23 @@ func (s *Server) connectGitHub(r *request, m *member) error {
 		return failField(502, "Could not reach GitHub for @"+username+". Check the username and try again.", "username")
 	}
 	now := time.Now()
+	same := strings.EqualFold(username, m.GitHub)
 	_, err = s.db.members.UpdateOne(ctx, bson.M{"_id": m.ID}, bson.M{"$set": bson.M{
+		"githubProven": same && m.GitHubProven,
 		"github": username, "githubDays": days, "githubTotal": total, "githubCommit": latest, "githubSyncedAt": now,
 	}})
 	if err != nil {
 		return err
 	}
 	m.GitHub, m.GitHubDays, m.GitHubTotal, m.GitHubCommit, m.GitHubSyncedAt = username, days, total, latest, &now
+	m.GitHubProven = same && m.GitHubProven
 	s.cardCache.del(m.Handle)
-	return r.json(200, object{"user": m.own(), "github": &githubInfo{
-		Username: username, SyncedAt: iso(&now), CommitDays: len(days), TotalContributions: total, LatestCommit: latest,
-	}})
+	if !same {
+		if err := s.dropTick(ctx, m, "blue"); err != nil {
+			return err
+		}
+	}
+	return r.json(200, object{"user": m.own(), "github": m.githubInfo()})
 }
 
 func (s *Server) syncGitHub(r *request, m *member) error {
@@ -576,9 +594,8 @@ func (s *Server) syncGitHub(r *request, m *member) error {
 		return err
 	}
 	s.cardCache.del(m.Handle)
-	return r.json(200, object{"github": &githubInfo{
-		Username: m.GitHub, SyncedAt: iso(&now), CommitDays: len(days), TotalContributions: total, LatestCommit: latest,
-	}})
+	m.GitHubDays, m.GitHubTotal, m.GitHubCommit, m.GitHubSyncedAt = days, total, latest, &now
+	return r.json(200, object{"github": m.githubInfo()})
 }
 
 func mergeDays(postDays, ghDays []activeDay) []activeDay {
@@ -600,7 +617,8 @@ func mergeDays(postDays, ghDays []activeDay) []activeDay {
 	return out
 }
 
-func (s *Server) computeStreak(ctx context.Context, m *member) (current, longest, total int, days []activeDay, err error) {
+// postDays are the days on which someone posted or replied, oldest first.
+func (s *Server) postDays(ctx context.Context, m *member) ([]activeDay, error) {
 	cursor, err := s.db.posts.Aggregate(ctx, bson.A{
 		bson.M{"$match": bson.M{"authorId": m.ID}},
 		bson.M{"$group": bson.M{
@@ -610,13 +628,20 @@ func (s *Server) computeStreak(ctx context.Context, m *member) (current, longest
 		bson.M{"$sort": bson.M{"_id": 1}},
 	})
 	if err != nil {
+		return nil, err
+	}
+	days := []activeDay{}
+	return days, cursor.All(ctx, &days)
+}
+
+func (s *Server) computeStreak(ctx context.Context, m *member) (current, longest, total int, days []activeDay, err error) {
+	if days, err = s.postDays(ctx, m); err != nil {
 		return 0, 0, 0, nil, err
 	}
-	postDays := []activeDay{}
-	if err := cursor.All(ctx, &postDays); err != nil {
-		return 0, 0, 0, nil, err
+	days = mergeDays(days, m.GitHubDays)
+	if m.Art != nil {
+		days = mergeDays(days, m.Art.Days)
 	}
-	days = mergeDays(postDays, m.GitHubDays)
 	current, longest = streaks(days, time.Now())
 	return current, longest, len(days), days, nil
 }
@@ -639,7 +664,7 @@ func (s *Server) memberHoverCard(r *request) error {
 			return r.json(200, object{"card": object{
 				"handle": officialHandle, "name": "Stackfolk", "avatar": "/apple-touch-icon.png",
 				"badge": &badge{ID: "official", Name: "Official", Icon: "sparkles", For: "Verified Stackfolk account"},
-				"official": "org",
+				"official": "org", "tick": "gold",
 				"headline": "Official Stackfolk Builder Network",
 				"topStack": []string{"Go", "React", "MongoDB"},
 				"activeProject": "Building the social network for builders",
@@ -685,7 +710,7 @@ func (s *Server) memberHoverCard(r *request) error {
 		card = object{
 			"handle": m.Handle, "name": m.Name, "avatar": m.Avatar, "badge": m.wornBadge(),
 			"headline": m.Headline, "topStack": topStack, "activeProject": activeProject,
-			"streak": current, "followers": followers, "level": level.Name, "github": m.GitHub, "founder": m.Founder, "official": officialTier(m.Handle),
+			"streak": current, "followers": followers, "level": level.Name, "github": m.GitHub, "founder": m.Founder, "official": m.official(), "tick": m.tick(), "marks": m.shownMarks(),
 		}
 		s.cardCache.set(m.Handle, card, 20*time.Second)
 	}

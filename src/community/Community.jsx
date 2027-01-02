@@ -34,7 +34,7 @@ import Tick from './Tick'
 import './Community.css'
 
 const SPRING = { type: 'spring', visualDuration: 0.2, bounce: 0.15 }
-const TITLES = { feed: 'Community', explore: 'Explore', nearby: 'Events by city', builders: 'Builders near you', hub: 'Event Hub', log: 'Build Log', messages: 'Messages', communities: 'Communities', c: 'Community', host: 'Your event', shop: 'Shop', rank: 'Ranking', claim: 'Check in', post: 'Post', notifications: 'Notifications', me: 'Dashboard', login: 'Sign in', join: 'Create your account' }
+const TITLES = { feed: 'Community', explore: 'Explore', nearby: 'Events by city', builders: 'Builders near you', hub: 'Event Hub', log: 'Build Log', messages: 'Messages', communities: 'Communities', c: 'Community', host: 'Your event', shop: 'Shop', rank: 'Ranking', claim: 'Check in', post: 'Post', notifications: 'Notifications', me: 'Dashboard', login: 'Sign in', join: 'Create your account', invite: 'You are invited' }
 
 function Around({ data, setData, activity, onDraftCommit, children }) {
   const { user } = useSession()
@@ -124,7 +124,7 @@ export default function Community({ route, theme, onToggleTheme, onNavigate }) {
   const [, page, rest = '', sub = ''] = route.split('/')
   const arg = decodeURIComponent(rest)
   const hub = page === 'c' && !['edit', 'event'].includes(sub)
-  const signing = page === 'login' || page === 'join'
+  const signing = page === 'login' || page === 'join' || page === 'invite'
   const personal = page === 'me' || page === 'notifications' || page === 'messages' || page === 'host' || (sub !== '' && !hub) || route === '/communities/new'
 
   useEffect(() => {
@@ -152,7 +152,7 @@ export default function Community({ route, theme, onToggleTheme, onNavigate }) {
   useEffect(() => {
     const baseName = page === 'u' ? `@${arg}` : page === 'tag' ? `#${arg}` : page === 'hub' ? `${arg} Hub` : TITLES[page]
     const prefix = totalBadge > 0 ? `(${totalBadge > 99 ? '99+' : totalBadge}) ` : ''
-    const isPrivate = ['me', 'notifications', 'messages', 'host', 'claim', 'login', 'join'].includes(page)
+    const isPrivate = ['me', 'notifications', 'messages', 'host', 'claim', 'login', 'join', 'invite'].includes(page)
     const isAppStorm = page === 'hub' && arg === 'appstorm'
     setHead({
       title: `${prefix}${baseName} | Stackfolk`,
@@ -381,7 +381,7 @@ export default function Community({ route, theme, onToggleTheme, onNavigate }) {
           {page === 'u' && sub && user && <FollowList key={route} handle={arg} kind={sub} />}
           {page === 'notifications' && user && <Notifications />}
           {page === 'me' && user && <Dashboard user={user} tab={arg} onActivityChanged={reloadActivity} />}
-          {signing && user === null && <SignIn key={page} join={page === 'join'} returnTo={returnTo.current} />}
+          {signing && user === null && <SignIn key={page} join={page !== 'login'} invite={page === 'invite' ? arg : ''} returnTo={returnTo.current} />}
         </main>
 
         {!hub && !signing && (

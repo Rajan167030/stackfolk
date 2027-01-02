@@ -172,7 +172,7 @@ func (s *Server) peopleFor(ctx context.Context, viewer *member, list []member) (
 			level.Name = "Official"
 		}
 		people = append(people, object{"handle": m.Handle, "name": m.Name, "avatar": m.Avatar, "bio": cut(m.Bio, 240), "headline": m.Headline, "badge": m.wornBadge(), "stack": m.Stack, "city": m.City,
-			"level": level.Name, "founder": m.Founder, "mine": m.ID == viewer.ID, "followed": has(viewer.ID, m.ID), "followsYou": has(m.ID, viewer.ID)})
+			"level": level.Name, "founder": m.Founder, "official": m.official(), "tick": m.tick(), "mine": m.ID == viewer.ID, "followed": has(viewer.ID, m.ID), "followsYou": has(m.ID, viewer.ID)})
 	}
 	return people, nil
 }

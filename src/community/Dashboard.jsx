@@ -22,6 +22,8 @@ import { useForm } from './SignIn'
 import GoogleButton from './Google'
 import { InterestPicker } from './Interests'
 import Streak, { useActivity } from './Streak'
+import InvitePage from './InvitePage'
+import TicksPage from './TicksPage'
 import { forgetAll } from './store'
 
 const STATUS = { confirmed: 'Confirmed', pending: 'Waiting for approval', rejected: 'Not accepted', cancelled: 'Cancelled' }
@@ -282,10 +284,10 @@ function StreakPanel({ user, onActivityChanged }) {
     reloadActivity()
     onActivityChanged?.()
   }
-  return <section className="cm-panel cm-streak" aria-label="Streak"><Streak data={activity} badges onReload={syncBoth} /></section>
+  return <section className="cm-panel cm-streak" aria-label="Streak"><Streak data={activity} own handle={user.handle} onReload={syncBoth} /></section>
 }
 
-const TABS = [['', 'My events'], ['rewards', 'Rewards'], ['communities', 'Communities'], ['streak', 'Streak'], ['profile', 'Profile'], ['account', 'Account']]
+const TABS = [['', 'My events'], ['rewards', 'Rewards'], ['communities', 'Communities'], ['streak', 'Streak'], ['ticks', 'Ticks & badges'], ['invite', 'Invite'], ['profile', 'Profile'], ['account', 'Account']]
 
 export default function Dashboard({ user, tab, onActivityChanged }) {
   return (
@@ -299,6 +301,8 @@ export default function Dashboard({ user, tab, onActivityChanged }) {
         {tab === 'rewards' && <MyRewards />}
         {tab === 'communities' && <MyCommunities />}
         {tab === 'streak' && <StreakPanel user={user} onActivityChanged={onActivityChanged} />}
+        {tab === 'ticks' && <TicksPage />}
+        {tab === 'invite' && <InvitePage />}
         {tab === 'profile' && <ProfileForm user={user} />}
         {tab === 'account' && <Account user={user} />}
       </div>

@@ -1,6 +1,6 @@
 /* eslint-disable react/prop-types */
 import { Fragment, useCallback, useEffect, useState } from 'react'
-import { Ban, Check, KeyRound, Search, Trash2 } from 'lucide-react'
+import { BadgeCheck, Ban, Check, KeyRound, Search, Trash2 } from 'lucide-react'
 import { eventPlace } from '../data/events'
 import { api, when } from './api'
 
@@ -109,7 +109,7 @@ export default function Community({ onChanged }) {
               {data.members.map((m) => (
                 <Fragment key={m.id}>
                 <tr>
-                  <td><a href={`/u/${m.handle}`} target="_blank" rel="noopener noreferrer" className="adm-strong">{m.name}</a>{m.blocked && <> <span className="adm-pill">Blocked</span></>}<p>@{m.handle}</p></td>
+                  <td><a href={`/u/${m.handle}`} target="_blank" rel="noopener noreferrer" className="adm-strong">{m.name}</a>{m.team && <> <span className="adm-pill">Stackfolk team</span></>}{m.blocked && <> <span className="adm-pill">Blocked</span></>}<p>@{m.handle}</p></td>
                   <td>{m.email}</td>
                   <td>{when(m.createdAt)}</td>
                   <td>{m.registered ? <button type="button" className="adm-checkin" aria-expanded={open === m.id} onClick={() => setOpen(open === m.id ? '' : m.id)}>{m.attended} of {m.registered}</button> : <span className="adm-muted">None</span>}</td>
@@ -119,6 +119,10 @@ export default function Community({ onChanged }) {
                       `/members/${m.id}/password`, { method: 'POST' },
                       ({ password }) => `New password for ${m.name}: ${password} (send it to ${m.email}; it is shown only once)`,
                     )}><KeyRound size={16} aria-hidden="true" /> New password</button>{' '}
+                    <button type="button" className="adm-checkin" onClick={() => run(
+                      m.team ? `Take the gold tick and the Stackfolk mark from ${m.name}?` : `Give ${m.name} the gold tick and the Stackfolk mark? Only for people who work on Stackfolk.`,
+                      `/members/${m.id}/team`, { method: 'PUT', body: { team: !m.team } },
+                    )} disabled={m.founder}><BadgeCheck size={16} aria-hidden="true" /> {m.team ? 'Remove gold tick' : 'Gold tick'}</button>{' '}
                     <button type="button" className="adm-checkin" onClick={() => block(m.id, m.name, !m.blocked)}><Ban size={16} aria-hidden="true" /> {m.blocked ? 'Unblock' : 'Block'}</button>
                   </td>
                 </tr>

@@ -476,6 +476,7 @@ func (s *Server) createPost(r *request, m *member) error {
 	}
 	s.aroundCache.del("public")
 	s.cardCache.del(m.Handle)
+	s.trySettleInvite(ctx, m)
 	if len(p.Collaborators) > 0 {
 		collabMembers, _ := find[member](ctx, s.db.members, bson.M{"handle": bson.M{"$in": p.Collaborators}, "blocked": false})
 		for _, who := range collabMembers {
@@ -672,7 +673,7 @@ func (s *Server) profile(r *request) error {
 				"experience": []object{}, "education": []object{},
 				"badges": []badge{{ID: "official", Name: "Official", Icon: "sparkles", For: "Verified Stackfolk account"}},
 				"badge": &badge{ID: "official", Name: "Official", Icon: "sparkles", For: "Verified Stackfolk account"},
-				"official": "org",
+				"official": "org", "tick": "gold",
 			}})
 		}
 		return err
@@ -709,6 +710,7 @@ func (s *Server) profile(r *request) error {
 			}
 		}
 	}
+	s.rewardSometimes(ctx, m)
 	level, _ := levelOf(m.Earned)
 	return r.json(200, object{"member": object{
 		"attended": attended, "level": level.Name, "earned": m.Earned,
@@ -716,7 +718,8 @@ func (s *Server) profile(r *request) error {
 		"joined": iso(&m.CreatedAt), "followers": followers, "following": following, "followed": followed > 0, "mine": mine,
 		"followsYou": followsYou > 0, "blocked": blocked, "city": m.City, "country": m.Country,
 		"role": m.Role, "headline": m.Headline, "cover": m.Cover, "experience": filled(m.Experience), "education": filled(m.Education),
-		"badges": filled(m.Badges), "badge": m.wornBadge(), "founder": m.Founder, "official": officialTier(m.Handle),
+		"badges": filled(m.Badges), "badge": m.wornBadge(), "founder": m.Founder, "official": m.official(), "tick": m.tick(), "marks": m.shownMarks(),
+		"artstation": m.Art.info(),
 	}})
 }
 
@@ -784,7 +787,7 @@ func (s *Server) around(r *request) error {
 		}
 		people := make([]object, len(list))
 		for i := range list {
-			people[i] = object{"id": list[i].ID, "handle": list[i].Handle, "name": list[i].Name, "avatar": list[i].Avatar, "badge": list[i].wornBadge(), "founder": list[i].Founder}
+			people[i] = object{"id": list[i].ID, "handle": list[i].Handle, "name": list[i].Name, "avatar": list[i].Avatar, "badge": list[i].wornBadge(), "founder": list[i].Founder, "official": list[i].official(), "tick": list[i].tick()}
 		}
 		online, err := s.db.members.CountDocuments(ctx, bson.M{"blocked": false, "seenAt": bson.M{"$gt": time.Now().Add(-onlineWithin)}})
 		if err != nil {
@@ -812,7 +815,7 @@ func (s *Server) around(r *request) error {
 			continue
 		}
 		people = append(people, object{
-			"handle": p["handle"], "name": p["name"], "avatar": p["avatar"], "badge": p["badge"], "founder": p["founder"],
+			"handle": p["handle"], "name": p["name"], "avatar": p["avatar"], "badge": p["badge"], "founder": p["founder"], "official": p["official"], "tick": p["tick"],
 			"followed": followed[id],
 		})
 	}
@@ -966,7 +969,7 @@ func (s *Server) moderation(r *request) error {
 	people := make([]object, len(list))
 	for i, m := range list {
 		people[i] = object{"id": m.ID, "handle": m.Handle, "name": m.Name, "avatar": m.Avatar, "email": m.Email,
-			"blocked": m.Blocked, "createdAt": iso(&m.CreatedAt),
+			"blocked": m.Blocked, "team": m.official() == "team", "founder": m.Founder, "createdAt": iso(&m.CreatedAt),
 			"registered": registered[m.ID], "attended": attended[m.ID]}
 	}
 	chats, err := s.reportedChats(ctx)
@@ -1012,6 +1015,9 @@ func (s *Server) blockMember(r *request) error {
 		return err
 	}
 	if blocked {
+		if err := s.undoInvite(ctx, r.id); err != nil {
+			return err
+		}
 		// Their communities go too. The team can approve one again by hand.
 		own, err := find[community](ctx, s.db.communities, bson.M{"ownerId": r.id, "status": "approved"})
 		if err != nil {

@@ -53,7 +53,7 @@ export async function refreshSession() {
   try {
     const data = await api('/me')
     // Server is authoritative when it answers 200
-    setSession({ user: data.user ?? null, unread: Number(data.unread) || 0, messages: Number(data.messages) || 0 })
+    setSession({ user: data.user ?? null, unread: Number(data.unread) || 0, messages: Number(data.messages) || 0, team: data.team || [] })
   } catch {
     // Preserve cached user on transient offline/network failures
     if (session.user === undefined) {

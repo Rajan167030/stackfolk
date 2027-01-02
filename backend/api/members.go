@@ -45,6 +45,12 @@ type member struct {
 	Avatar   string   `bson:"avatar"`
 	Blocked  bool     `bson:"blocked"`
 	Founder  bool     `bson:"founder,omitempty"` // gold tick, and new members follow them; only set in the database
+	Team     bool     `bson:"team,omitempty"`    // gold tick for the rest of the Stackfolk team; set in the admin panel
+	Tick     string   `bson:"tick,omitempty"`    // blue, pink or green, once earned
+	Marks    []mark   `bson:"marks,omitempty"`   // earned badges
+	MarksAt  *time.Time `bson:"marksAt,omitempty"`
+	InvitedBy  string `bson:"invitedBy,omitempty"`  // the id of who sent them the link
+	InviteDone bool   `bson:"inviteDone,omitempty"` // they became active, and the coins are given
 	City     string   `bson:"city"` // only what they chose to show
 	Country  string   `bson:"country"`
 	// Whether everyone can see which events they attended
@@ -67,6 +73,8 @@ type member struct {
 	GitHubTotal    int           `bson:"githubTotal,omitempty"`
 	GitHubCommit   *githubCommit `bson:"githubCommit,omitempty"`
 	GitHubSyncedAt *time.Time    `bson:"githubSyncedAt,omitempty"`
+	GitHubProven   bool          `bson:"githubProven,omitempty"` // they showed that it is theirs
+	Art            *artstation   `bson:"art,omitempty"`
 }
 
 // memberCard is what everyone can see next to a post.
@@ -77,10 +85,11 @@ type memberCard struct {
 	Badge    *badge `json:"badge,omitempty"`
 	Founder  bool   `json:"founder,omitempty"`
 	Official string `json:"official,omitempty"` // "org" (@stackfolk) or "team" (affiliated core team)
+	Tick     string `json:"tick,omitempty"`     // gold, blue, pink or green
 }
 
 func (m *member) card() memberCard {
-	return memberCard{m.Handle, m.Name, m.Avatar, m.wornBadge(), m.Founder, officialTier(m.Handle)}
+	return memberCard{m.Handle, m.Name, m.Avatar, m.wornBadge(), m.Founder, m.official(), m.tick()}
 }
 
 // ownProfile is what the account's owner gets.
@@ -104,21 +113,12 @@ type ownProfile struct {
 	HasPassword bool        `json:"hasPassword"`
 	Interests   []string    `json:"interests"`
 	GitHub      *githubInfo `json:"github,omitempty"`
+	ArtStation  *artInfo    `json:"artstation,omitempty"`
 }
 
 func (m *member) own() ownProfile {
-	var gh *githubInfo
-	if m.GitHub != "" {
-		gh = &githubInfo{
-			Username:           m.GitHub,
-			SyncedAt:           iso(m.GitHubSyncedAt),
-			CommitDays:         len(m.GitHubDays),
-			TotalContributions: m.GitHubTotal,
-			LatestCommit:       m.GitHubCommit,
-		}
-	}
 	return ownProfile{m.card(), m.Email, m.Bio, m.Stack, m.Link, m.ShowEvents, m.City, m.Country,
-		m.Role, m.Headline, m.Cover, filled(m.Experience), filled(m.Education), m.Password != "", filled(m.Interests), gh}
+		m.Role, m.Headline, m.Cover, filled(m.Experience), filled(m.Education), m.Password != "", filled(m.Interests), m.githubInfo(), m.Art.info()}
 }
 
 /* ── Passwords and sessions ── */
@@ -308,6 +308,9 @@ func (s *Server) createMember(r *request, m *member, password, photo string) err
 			return err
 		}
 	}
+	if host := s.invitedBy(r.Context(), r.body); host != nil {
+		m.InvitedBy = host.ID
+	}
 	if _, err := s.db.members.InsertOne(r.Context(), m); err != nil {
 		return alreadyTaken(err)
 	}
@@ -321,13 +324,16 @@ func (s *Server) createMember(r *request, m *member, password, photo string) err
 	return r.json(201, object{"user": m.own()})
 }
 
-// firstFollows makes a new member follow Stackfolk and its founder, so their feed does not start empty.
+// firstFollows makes a new member follow Stackfolk, its founder and whoever invited them, so their feed does not start empty.
 // The founder is not notified each time. An account is fine without this, so a failure is only logged.
 func (s *Server) firstFollows(ctx context.Context, m *member) {
 	list := []follow{{m.ID + ":" + officialID, m.ID, officialID}}
 	founders, err := find[member](ctx, s.db.members, bson.M{"founder": true, "blocked": false})
 	for _, f := range founders {
 		list = append(list, follow{m.ID + ":" + f.ID, m.ID, f.ID})
+	}
+	if m.InvitedBy != "" && !slices.ContainsFunc(list, func(f follow) bool { return f.To == m.InvitedBy }) {
+		list = append(list, follow{m.ID + ":" + m.InvitedBy, m.ID, m.InvitedBy})
 	}
 	if err == nil {
 		_, err = s.db.follows.InsertMany(ctx, list)
@@ -399,7 +405,7 @@ func (s *Server) me(r *request) error {
 		return err
 	}
 	if m == nil {
-		return r.json(200, object{"user": nil, "unread": 0, "messages": 0})
+		return r.json(200, object{"user": nil, "unread": 0, "messages": 0, "team": s.teamHandles(r.Context())})
 	}
 	if now := time.Now(); m.SeenAt == nil || now.Sub(*m.SeenAt) > 45*time.Second {
 		if _, err := s.db.members.UpdateOne(r.Context(), bson.M{"_id": m.ID}, bson.M{"$set": bson.M{"seenAt": now}}); err != nil {
@@ -428,7 +434,7 @@ func (s *Server) me(r *request) error {
 	if err != nil {
 		return err
 	}
-	return r.json(200, object{"user": m.own(), "unread": unread, "messages": messages})
+	return r.json(200, object{"user": m.own(), "unread": unread, "messages": messages, "team": s.teamHandles(r.Context())})
 }
 
 /* ── Profile ── */

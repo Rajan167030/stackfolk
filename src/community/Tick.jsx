@@ -3,9 +3,6 @@ import { useEffect, useRef, useState } from 'react'
 import { BadgeCheck } from 'lucide-react'
 import Link from './Link'
 
-const ORG_HANDLE = 'stackfolk'
-const TEAM_HANDLES = new Set(['akshit', 'akshittiwari', 'akshittiwarii', 'rajan', 'lavish'])
-
 const ROLE_TITLES = {
   akshit: 'Co-founder & CTO',
   akshittiwari: 'Co-founder & CTO',
@@ -13,31 +10,23 @@ const ROLE_TITLES = {
   rajan: 'Founder',
 }
 
-function handleOf(userOrHandle) {
-  if (!userOrHandle) return ''
-  const raw = typeof userOrHandle === 'object' ? userOrHandle.handle : userOrHandle
-  return String(raw || '').toLowerCase().replace(/^@/, '')
+/** What each colour means. The API decides who has one; see backend/api/ticks.go. */
+export const TICKS = {
+  gold: 'Stackfolk team',
+  blue: 'Verified builder',
+  pink: 'Verified artist',
+  green: 'Community star',
 }
 
-export function officialTier(userOrHandle) {
-  if (!userOrHandle) return ''
-  if (typeof userOrHandle === 'object') {
-    const h = handleOf(userOrHandle)
-    if (h === ORG_HANDLE || userOrHandle.official === 'org' || userOrHandle.badge?.id === 'official') return 'org'
-    if (userOrHandle.founder || userOrHandle.official === 'team' || TEAM_HANDLES.has(h)) return 'team'
-    return ''
-  }
-  const h = handleOf(userOrHandle)
-  if (h === ORG_HANDLE) return 'org'
-  if (TEAM_HANDLES.has(h)) return 'team'
-  return ''
+/** "org" for @stackfolk, "team" for its team. The API says so, because a username can change hands. */
+export function officialTier(user) {
+  if (!user) return ''
+  if (user.official === 'org' || user.badge?.id === 'official') return 'org'
+  return user.founder || user.official === 'team' ? 'team' : ''
 }
 
-export function officialRoleTitle(userOrHandle) {
-  const h = handleOf(userOrHandle)
-  if (ROLE_TITLES[h]) return ROLE_TITLES[h]
-  if (typeof userOrHandle === 'object' && userOrHandle?.founder) return 'Founder'
-  return ''
+function roleTitle(user) {
+  return ROLE_TITLES[String(user.handle || '').toLowerCase()] || (user.founder ? 'Founder' : '')
 }
 
 function AffiliationMark({ roleTitle }) {
@@ -85,37 +74,32 @@ function AffiliationMark({ roleTitle }) {
 }
 
 /**
- * Unified X-style tick after a name:
- * - green tick for official @stackfolk org account
- * - gold tick (same as Rajan's founder tick) + real Stackfolk `S` affiliation mark
- *   for @akshit, @rajan, @lavish (and any DB-verified founder).
- *   Hover or click the `S` mark to reveal "Affiliated with @stackfolk".
+ * The tick after a name. Everyone has one at most: gold for the Stackfolk team, and blue, pink or green for
+ * members who earned it. The team also gets the Stackfolk `S`; hover or click it for "Affiliated with @stackfolk".
  */
 export default function Tick({ user, size = 15, affiliated = true }) {
   const tier = officialTier(user)
-  if (!tier) return null
-  const roleTitle = officialRoleTitle(user)
-  const label = tier === 'org'
-    ? 'Official Stackfolk account'
-    : roleTitle || 'Verified Stackfolk team'
-  const cls = tier === 'org' ? 'cm-tick cm-tick--org' : 'cm-tick cm-tick--gold'
+  const color = tier ? 'gold' : user?.tick
+  if (!TICKS[color]) return null
+  const title = tier === 'team' ? roleTitle(user) : ''
+  const label = tier === 'org' ? 'Official Stackfolk account' : title || TICKS[color]
   return (
-    <span className={cls} role="img" aria-label={label} title={label}>
+    <span className={`cm-tick cm-tick--${color}`} role="img" aria-label={label} title={label}>
       <BadgeCheck size={size} aria-hidden="true" />
-      {tier === 'team' && affiliated && <AffiliationMark roleTitle={roleTitle} />}
+      {tier === 'team' && affiliated && <AffiliationMark roleTitle={title} />}
     </span>
   )
 }
 
-/** Clean role label under profile/hover-card name (only where defined: Co-founder & CTO, Founder, or Official org). */
+/** Says in words, under the name on a profile or hover card, what the tick is for. */
 export function OfficialPill({ user }) {
   const tier = officialTier(user)
-  if (!tier) return null
-  const title = tier === 'org' ? 'Official organization' : officialRoleTitle(user)
-  if (!title) return null
+  const color = tier ? 'gold' : user?.tick
+  if (!TICKS[color]) return null
+  const title = tier === 'org' ? 'Official organization' : (tier && roleTitle(user)) || TICKS[color]
   return (
-    <p className={`cm-officialpill cm-officialpill--${tier === 'org' ? 'org' : 'gold'}`}>
-      <span className={`cm-tick cm-tick--${tier === 'org' ? 'org' : 'gold'}`} aria-hidden="true">
+    <p className={`cm-officialpill cm-officialpill--${color}`}>
+      <span className={`cm-tick cm-tick--${color}`} aria-hidden="true">
         <BadgeCheck size={13} />
       </span>
       <span>{title}</span>

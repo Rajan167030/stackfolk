@@ -19,6 +19,7 @@ import ShareButton from './ShareButton'
 import { ProjectView } from './Project'
 import Streak, { useActivity } from './Streak'
 import { getPosts, keep, patchPost, useStore } from './store'
+import Marks from './Marks'
 import Tick, { OfficialPill } from './Tick'
 
 export function Head({ title, back, children }) {
@@ -320,6 +321,7 @@ export function Profile({ handle }) {
             </div>
             <h2>{member.name}<Tick user={member} size={22} />{member.badge && <Medal badge={member.badge} small />}</h2>
             <OfficialPill user={member} />
+            <Marks list={member.marks} />
             {member.headline && <p className="cm-profile__headline">{member.headline}</p>}
             <p className="cm-meta">@{member.handle}{ROLES[member.role] && ` · ${ROLES[member.role]}`}{member.followsYou && ' · Follows you'}</p>
             <p className="cm-profile__facts">
@@ -335,6 +337,13 @@ export function Profile({ handle }) {
           <Entries kind="education" list={member.education} />
           {member.stack.length > 0 && <section className="cm-found"><h2>Skills</h2><ul className="cm-stack">{member.stack.map((s) => <li key={s}>{s}</li>)}</ul></section>}
           <Badges member={member} onChange={(now) => setMember((m) => ({ ...m, ...now }))} onError={setError} />
+          {member.artstation?.proven && member.artstation.works.length > 0 && (
+            <section className="cm-found">
+              <h2>Artworks</h2>
+              <ul className="cm-art">{member.artstation.works.map((w) => <li key={w.url}><a href={w.url} target="_blank" rel="noopener noreferrer" title={w.title}><img src={w.image} alt={w.title} loading="lazy" referrerPolicy="no-referrer" /></a></li>)}</ul>
+              <p className="cm-muted"><a href={`https://www.artstation.com/${member.artstation.username}`} target="_blank" rel="noopener noreferrer" className="cm-textbtn">See all on ArtStation</a></p>
+            </section>
+          )}
           {activity?.total > 0 && <section className="cm-streak cm-streak--profile" aria-label="Streak"><Streak data={activity} /></section>}
           {member.attended?.length > 0 && (
             <section className="cm-found" aria-label="Events attended">
@@ -359,6 +368,7 @@ const NEWS = {
   collab: [Users, 'added you as a collaborator'],
   tag: [TagIcon, 'tagged you in a post'],
   follow: [UserPlus, 'followed you'],
+  invite: [UserPlus, 'is active now, so your invite counts'],
 }
 
 export function Notifications() {

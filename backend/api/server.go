@@ -188,6 +188,7 @@ func (s *Server) buildRoutes() []route {
 	})
 	add("GET", "/api/images/"+uuid+"/share.jpg", s.sharePicture)
 	add("GET", "/api/share/u/([A-Za-z0-9_]{3,20})", s.shareMember)
+	add("GET", "/api/share/i/([A-Za-z0-9_]{3,20})", s.shareInvite)
 	add("GET", "/api/share/c/([A-Za-z0-9-]{1,80})", s.shareCommunity)
 	add("GET", "/api/content", func(r *request) error {
 		content, err := s.publicContent(r.Context())
@@ -313,6 +314,12 @@ func (s *Server) buildRoutes() []route {
 	add("GET", "/api/members/"+handle+"/activity", s.activity)
 	member("PUT", "/api/me/github", s.connectGitHub)
 	member("POST", "/api/me/github/sync", s.syncGitHub)
+	member("PUT", "/api/me/artstation", s.connectArtStation)
+	member("POST", "/api/me/artstation/sync", s.syncArtStation)
+	member("POST", "/api/me/(?:github|artstation)/confirm", s.confirmAccount)
+	member("GET", "/api/me/ticks", s.myTicks)
+	member("GET", "/api/me/invites", s.myInvites)
+	member("PUT", "/api/me/tick", s.chooseTick)
 	member("POST", "/api/members/"+handle+"/follow", s.followMember)
 	member("DELETE", "/api/members/"+handle+"/follow", s.followMember)
 	member("POST", "/api/members/"+handle+"/block", s.shutOut)
@@ -483,6 +490,7 @@ func (s *Server) buildRoutes() []route {
 	add("DELETE", "/api/admin/posts/"+uuid, s.removeReportedPost)
 	add("DELETE", "/api/admin/posts/"+uuid+"/reports", s.dismissReports)
 	add("PATCH", "/api/admin/members/"+uuid, s.blockMember)
+	add("PUT", "/api/admin/members/"+uuid+"/team", s.setTeam)
 	add("POST", "/api/admin/members/"+uuid+"/password", s.resetMemberPassword)
 
 	for i := public; i < len(routes); i++ {

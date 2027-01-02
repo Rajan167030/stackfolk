@@ -100,16 +100,17 @@ func TestCleanPostTagsAndHandles(t *testing.T) {
 }
 
 func TestOfficialTiersAndReservedHandles(t *testing.T) {
-	if got := officialTier("stackfolk"); got != "org" {
-		t.Fatalf("stackfolk tier = %q, want org", got)
+	if m := officialMember(); m.official() != "org" || m.tick() != "gold" {
+		t.Fatalf("stackfolk = %q %q, want org gold", m.official(), m.tick())
 	}
-	for _, h := range []string{"akshit", "Akshit", "@rajan", "lavish"} {
-		if got := officialTier(h); got != "team" {
-			t.Fatalf("%s tier = %q, want team", h, got)
+	for _, m := range []member{{Handle: "renamed", Team: true}, {Handle: "x", Founder: true, Tick: "blue"}} {
+		if m.official() != "team" || m.tick() != "gold" {
+			t.Fatalf("%s = %q %q, want team gold", m.Handle, m.official(), m.tick())
 		}
 	}
-	if got := officialTier("randomdev"); got != "" {
-		t.Fatalf("randomdev tier = %q, want empty", got)
+	// The name alone gives nothing: it can change hands
+	if m := (member{Handle: "rajan"}); m.official() != "" || m.tick() != "" {
+		t.Fatalf("a stranger called rajan = %q %q, want nothing", m.official(), m.tick())
 	}
 	for _, h := range []string{"akshit", "akshittiwari", "akshittiwarii", "stackfolk"} {
 		if _, err := readHandle(input{"handle": h}); err == nil {

@@ -2,7 +2,8 @@
 import { useCallback, useEffect, useState } from 'react'
 import { motion } from 'motion/react'
 import { toast } from 'sonner'
-import { Award, Check, ChevronDown, ChevronUp, Flame, GitBranch, RefreshCw, Sparkles, Unlink } from 'lucide-react'
+import { Check, ChevronDown, ChevronUp, Copy, Flame, GitBranch, RefreshCw, Sparkles, Unlink } from 'lucide-react'
+import BrandIcon from '../components/BrandIcon'
 import { setSession } from '../hooks/useSession'
 import { api } from '../lib/api'
 import Link from './Link'
@@ -10,14 +11,13 @@ import RollingNumber from './RollingNumber'
 
 const MORPH_SPRING = { type: 'spring', visualDuration: 0.2, bounce: 0.15 }
 
-const BADGES = [3, 7, 30, 100, 365]
 const DAY = 86_400_000
 const key = (time) => new Date(time).toISOString().slice(0, 10)
 const nice = (day, options) => new Intl.DateTimeFormat('en-GB', { timeZone: 'UTC', ...options }).format(new Date(day))
 const days = (n) => `${n} ${n === 1 ? 'day' : 'days'}`
 const level = (n) => (n > 4 ? 4 : n > 2 ? 3 : n)
 
-/** Streak numbers and active days (posts, replies, AND GitHub pushes/PRs). */
+/** Streak numbers and active days (posts, replies, GitHub pushes/PRs and ArtStation artworks). */
 export function useActivity(handle) {
   const [data, setData] = useState(null)
   const reload = useCallback(() => {
@@ -99,100 +99,93 @@ export function StreakCard({ data, onDraftCommit }) {
   )
 }
 
-function GitHubSyncBox({ github, onSynced }) {
-  const [username, setUsername] = useState(github?.username || '')
+const plural = (n, one) => `${n.toLocaleString('en-IN')} ${one}${n === 1 ? '' : 's'}`
+
+const SITES = {
+  github: {
+    name: 'GitHub', icon: 'github', title: 'GitHub-synced streaks', placeholder: 'GitHub username (e.g. torvalds)',
+    about: 'Pushing commits or opening/merging PRs automatically counts toward your streak—no filler posts needed.',
+    where: 'your GitHub bio, website or profile README', settings: 'https://github.com/settings/profile',
+    sum: (x) => x.totalContributions ? plural(x.totalContributions, 'contribution') : plural(x.commitDays, 'active day'),
+  },
+  artstation: {
+    name: 'ArtStation', icon: 'artstation', title: 'ArtStation-synced streaks', placeholder: 'ArtStation username (e.g. wlop)',
+    about: 'Every day you publish an artwork counts toward your streak, and your newest works show on your profile once you confirm the account.',
+    where: 'your ArtStation headline', settings: 'https://www.artstation.com/settings',
+    sum: (x) => `${x.total}${x.more ? '+' : ''} ${x.total === 1 ? 'artwork' : 'artworks'}`,
+  },
+}
+
+/** Connects a GitHub or ArtStation account, and then asks for proof that it is theirs. */
+function SyncBox({ site, account, handle, onSynced }) {
+  const s = SITES[site]
+  const [username, setUsername] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
-  const [note, setNote] = useState('')
+  const proof = `stackfolk.org/u/${handle}`
 
-  const connect = async (e) => {
+  const send = async (path, options, done) => {
+    setBusy(true)
+    setError('')
+    try {
+      const res = await api(`/me/${site}${path}`, options)
+      if (res.user) setSession({ user: res.user })
+      toast.success(done(res))
+      onSynced?.()
+    } catch (err) {
+      setError(err.message)
+    } finally {
+      setBusy(false)
+    }
+  }
+  const synced = (res) => `Synced ${s.sum(res[site])} from ${s.name}`
+  const connect = (e) => {
     e.preventDefault()
-    setBusy(true)
-    setError('')
-    setNote('')
-    try {
-      const res = await api('/me/github', { method: 'PUT', body: { username } })
-      setSession({ user: res.user })
-      const msg = res.github
-        ? `Synced ${res.github.totalContributions ? `${res.github.totalContributions.toLocaleString()} contributions` : `${res.github.commitDays} active day(s)`} from @${res.github.username}`
-        : 'GitHub disconnected'
-      setNote(msg)
-      toast.success(msg)
-      onSynced?.()
-    } catch (err) {
-      setError(err.message)
-    } finally {
-      setBusy(false)
-    }
+    send('', { method: 'PUT', body: { username } }, synced)
   }
-
-  const refresh = async () => {
-    setBusy(true)
-    setError('')
-    setNote('')
-    try {
-      const res = await api('/me/github/sync', { method: 'POST' })
-      const msg = `Synced ${res.github.totalContributions ? `${res.github.totalContributions.toLocaleString()} contributions` : `${res.github.commitDays} active day(s)`} from GitHub`
-      setNote(msg)
-      toast.success(msg)
-      onSynced?.()
-    } catch (err) {
-      setError(err.message)
-    } finally {
-      setBusy(false)
-    }
-  }
-
-  const disconnect = async () => {
-    setBusy(true)
-    setError('')
-    try {
-      const res = await api('/me/github', { method: 'PUT', body: { username: '' } })
-      setSession({ user: res.user })
-      setUsername('')
-      setNote('GitHub disconnected.')
-      onSynced?.()
-    } catch (err) {
-      setError(err.message)
-    } finally {
-      setBusy(false)
-    }
-  }
+  const copy = () => navigator.clipboard.writeText(proof).then(() => toast.success('Copied'), () => setError('Could not copy. Please select the text yourself.'))
 
   return (
     <section className="cm-panel cm-ghsync">
       <div className="cm-ghsync__head">
-        <h3><GitBranch size={17} aria-hidden="true" /> GitHub-synced streaks</h3>
-        {github && (
+        <h3><BrandIcon name={s.icon} size={17} /> {s.title}</h3>
+        {account && (
           <div className="cm-ghsync__acts">
-            <button type="button" className="btn btn--light btn--sm" onClick={refresh} disabled={busy}>
+            <button type="button" className="btn btn--light btn--sm" onClick={() => send('/sync', { method: 'POST' }, synced)} disabled={busy}>
               <RefreshCw size={14} aria-hidden="true" /> Sync
             </button>
-            <button type="button" className="cm-act" onClick={disconnect} disabled={busy} aria-label="Disconnect GitHub" title="Disconnect GitHub">
+            <button type="button" className="cm-act" onClick={() => send('', { method: 'PUT', body: { username: '' } }, () => `${s.name} disconnected`)} disabled={busy} aria-label={`Disconnect ${s.name}`} title={`Disconnect ${s.name}`}>
               <Unlink size={16} aria-hidden="true" />
             </button>
           </div>
         )}
       </div>
-      <p className="cm-muted">Pushing commits or opening/merging PRs automatically counts toward your streak—no filler posts needed.</p>
-      {!github ? (
+      <p className="cm-muted">{s.about}</p>
+      {!account ? (
         <form onSubmit={connect} className="cm-ghsync__form">
-          <input value={username} onChange={(e) => setUsername(e.target.value)} placeholder="GitHub username (e.g. torvalds)" required />
+          <input value={username} onChange={(e) => setUsername(e.target.value)} placeholder={s.placeholder} aria-label={`${s.name} username`} autoCapitalize="none" autoCorrect="off" spellCheck="false" required />
           <button type="submit" className="btn btn--accent btn--sm" disabled={busy}>{busy ? 'Syncing…' : 'Connect'}</button>
         </form>
       ) : (
         <div className="cm-ghsync__status">
-          <span>
-            Connected as <b>@{github.username}</b>
-            {github.totalContributions > 0 ? ` · ${github.totalContributions.toLocaleString()} contributions` : ''}
-            {' · '}{github.commitDays} active day(s) this year
-          </span>
-          {github.latestCommit && (
-            <p className="cm-meta">Latest: <a href={github.latestCommit.url} target="_blank" rel="noopener noreferrer">{github.latestCommit.repo}</a> — {github.latestCommit.message}</p>
+          <span>Connected as <b>@{account.username}</b> · {s.sum(account)}</span>
+          {account.latestCommit && (
+            <p className="cm-meta">Latest: <a href={account.latestCommit.url} target="_blank" rel="noopener noreferrer">{account.latestCommit.repo}</a> — {account.latestCommit.message}</p>
+          )}
+          {account.works?.[0] && <p className="cm-meta">Latest: <a href={account.works[0].url} target="_blank" rel="noopener noreferrer">{account.works[0].title}</a></p>}
+          {account.proven ? <span className="cm-ghsync__ok"><Check size={15} aria-hidden="true" /> Confirmed as yours</span> : (
+            <div className="cm-owner">
+              <span><b>Is this your account?</b> Put this text in <a href={s.settings} target="_blank" rel="noopener noreferrer">{s.where}</a>, save it, and confirm. You can remove it afterwards.</span>
+              <span className="cm-owner__row">
+                <code>{proof}</code>
+                <button type="button" className="btn btn--light btn--sm" onClick={copy}><Copy size={14} aria-hidden="true" /> Copy</button>
+                <button type="button" className="btn btn--accent btn--sm" disabled={busy} onClick={() => send('/confirm', { method: 'POST' }, () => `${s.name} confirmed`)}>{busy ? 'Checking…' : 'Confirm'}</button>
+              </span>
+              <span className="cm-muted">You need this for the {site === 'github' ? 'blue' : 'pink'} tick and the {site === 'github' ? 'Coder' : 'Artist'} badge.</span>
+            </div>
           )}
         </div>
       )}
-      {note && <p className="cm-plus" role="status">{note}</p>}
       {error && <p className="cm-error" role="alert">{error}</p>}
     </section>
   )
@@ -229,11 +222,11 @@ function Calendar({ data }) {
   )
 }
 
-export default function Streak({ data, badges = false, onReload }) {
+/** `own` adds the accounts to connect, for the dashboard. `handle` is whose streak it is. */
+export default function Streak({ data, own = false, handle, onReload }) {
   const [live, setLive] = useState(data)
   useEffect(() => { setLive(data) }, [data])
   if (!live) return null
-  const next = BADGES.find((n) => n > live.longest)
   return (
     <>
       <dl className="cm-numbers">
@@ -242,20 +235,9 @@ export default function Streak({ data, badges = false, onReload }) {
         <div><dt>Active days</dt><dd>{live.total}</dd></div>
       </dl>
       <Calendar data={live} />
-      {badges && (
-        <GitHubSyncBox
-          github={live.github}
-          onSynced={onReload}
-        />
-      )}
-      {(badges || live.longest >= BADGES[0]) && (
-        <ul className="cm-badges" aria-label="Badges">
-          {BADGES.filter((n) => badges || n <= live.longest).map((n) => (
-            <li key={n} className={n <= live.longest ? 'is-won' : ''}><Award size={17} aria-hidden="true" />{n} days{n > live.longest && <span className="sr-only"> (not earned yet)</span>}</li>
-          ))}
-        </ul>
-      )}
-      {badges && <p className="cm-muted">Every day with a post, reply, or synced GitHub push/PR counts (IST).{next && ` Your next badge is at ${next} days in a row.`}</p>}
+      {own && <p className="cm-muted">Every day with a post, reply, GitHub push/PR or ArtStation artwork counts (IST). A long streak also earns <Link to="/me/ticks" className="cm-textbtn">ticks and badges</Link></p>}
+      {own && <SyncBox key={`g${live.github?.username}`} site="github" account={live.github} handle={handle} onSynced={onReload} />}
+      {own && <SyncBox key={`a${live.artstation?.username}`} site="artstation" account={live.artstation} handle={handle} onSynced={onReload} />}
     </>
   )
 }

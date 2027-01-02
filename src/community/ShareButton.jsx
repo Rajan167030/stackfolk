@@ -7,7 +7,7 @@ import BrandIcon from '../components/BrandIcon'
 import { pageUrl } from '../data/seo'
 
 /** Shares a page of the live site. Its picture and text in the other app come from backend/api/share.go. */
-export default function ShareButton({ path, title, text }) {
+export default function ShareButton({ path, title, text, label = 'Share', accent }) {
   const [open, setOpen] = useState(false)
   const box = useRef(null)
   const url = pageUrl(path)
@@ -43,7 +43,7 @@ export default function ShareButton({ path, title, text }) {
 
   return (
     <div className="cm-menu cm-share" ref={box}>
-      <button type="button" className="btn btn--light btn--sm" onClick={() => setOpen((v) => !v)} aria-expanded={open}><Share2 size={16} aria-hidden="true" /> Share</button>
+      <button type="button" className={`btn ${accent ? 'btn--accent' : 'btn--light'} btn--sm`} onClick={() => setOpen((v) => !v)} aria-expanded={open}><Share2 size={16} aria-hidden="true" /> {label}</button>
       {open && (
         <div className="cm-menu__list">
           {to(`https://wa.me/?text=${enc(`${text}\n${url}`)}`, <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d={siWhatsapp.path} /></svg>, 'WhatsApp')}

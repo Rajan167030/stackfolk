@@ -1,0 +1,84 @@
+/* Earned badges, in a row like on Discord */
+.cm-mark { display: block; flex: none; }
+.cm-mark.is-off { filter: grayscale(1); opacity: 0.35; }
+.cm-marks { position: relative; display: flex; flex-wrap: wrap; gap: 2px; width: fit-content; max-width: 100%; margin: 8px 0 0; padding: 4px; border-radius: 10px; background: var(--card, transparent); box-shadow: inset 0 0 0 1px var(--line-2); list-style: none; }
+.cm-marks button { display: block; padding: 4px; border: 0; border-radius: 7px; background: none; cursor: pointer; }
+.cm-marks button:hover { background: var(--line); }
+.cm-marks button:focus-visible { outline: 2px solid var(--accent-ink); }
+.cm-marks__tip { position: absolute; left: 0; top: calc(100% + 8px); z-index: 60; display: none; align-items: center; gap: 10px; width: max-content; max-width: min(270px, 80vw); padding: 10px 13px; border-radius: 10px; background: #111214; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.1), 0 12px 30px -10px rgba(0, 0, 0, 0.7); color: #dbdee1; font-size: 13px; line-height: 1.35; text-align: left; }
+.cm-marks__tip span { display: grid; gap: 1px; }
+.cm-marks__tip b { color: #fff; font-size: 14px; font-weight: 600; }
+.cm-marks__tip small { color: #a3a6ad; font-size: 12px; }
+.cm-marks li:hover .cm-marks__tip, .cm-marks button:focus + .cm-marks__tip { display: flex; }
+.cm-marks:hover li:not(:hover) .cm-marks__tip { display: none; }
+.cm-hovercard .cm-marks { margin: 0; }
+
+/* The colours of the ticks. Green is the default in Community.css. */
+.cm-tick.cm-tick--blue svg { fill: #3ba7ff; }
+.cm-tick.cm-tick--pink svg { fill: #ff6fb5; }
+:root[data-theme='light'] .cm-tick.cm-tick--blue svg { fill: #1477e0; }
+:root[data-theme='light'] .cm-tick.cm-tick--pink svg { fill: #e02c86; }
+.cm-officialpill.cm-officialpill--blue, :root[data-theme='light'] .cm-officialpill.cm-officialpill--blue { background: rgba(59, 167, 255, 0.1); border-color: rgba(59, 167, 255, 0.4); }
+.cm-officialpill.cm-officialpill--pink, :root[data-theme='light'] .cm-officialpill.cm-officialpill--pink { background: rgba(255, 111, 181, 0.1); border-color: rgba(255, 111, 181, 0.4); }
+
+/* Ticks & badges in the dashboard */
+.cm-tk h2 { font-size: 20px; }
+.cm-tk__now { display: flex; align-items: center; gap: 14px; }
+.cm-tk__now .cm-tick { margin: 0; }
+.cm-tk__now p { margin-top: 3px; }
+.cm-tk__list { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; margin: 14px 0 0; padding: 0; list-style: none; }
+.cm-tk__card { display: grid; align-content: start; gap: 12px; padding: 16px; border-radius: 14px; box-shadow: inset 0 0 0 1px var(--line-2); }
+.cm-tk__list > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+.cm-tk__list + .cm-muted, .cm-tk__marks + .cm-muted { margin-top: 14px; }
+.cm-tk__card.is-mine { box-shadow: inset 0 0 0 2px var(--tone); }
+.cm-tk__card--gold { --tone: #f2b01e; }
+.cm-tk__card--blue { --tone: #3ba7ff; }
+.cm-tk__card--pink { --tone: #ff6fb5; }
+.cm-tk__card--green { --tone: #45b827; }
+.cm-tk__card h3 { display: flex; align-items: center; gap: 8px; font-size: 17px; }
+.cm-tk__card h3 .cm-tick { margin: 0; }
+.cm-tk__card h3 small { margin-left: auto; color: var(--muted); font-size: 13px; font-weight: 500; }
+.cm-tk__steps { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; font-size: 14.5px; line-height: 1.35; }
+.cm-tk__steps li { display: grid; grid-template-columns: 20px minmax(0, 1fr) auto; gap: 9px; align-items: start; }
+.cm-tk__steps li > i { display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--line-2); }
+.cm-tk__steps .is-done > i { background: var(--tone); box-shadow: none; color: #10130f; }
+.cm-tk__steps .is-done > span { color: var(--muted); }
+.cm-tk__steps a { text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--line-2); }
+.cm-tk__steps em { color: var(--muted); font: 500 13px var(--font-mono); }
+.cm-tk__marks { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; margin: 14px 0 0; padding: 0; list-style: none; }
+.cm-tk__marks li { display: flex; gap: 12px; align-items: center; padding: 12px; border-radius: 12px; box-shadow: inset 0 0 0 1px var(--line-2); }
+.cm-tk__marks div { display: grid; flex: 1; gap: 2px; min-width: 0; font-size: 13.5px; line-height: 1.35; color: var(--muted); }
+.cm-tk__marks b { color: var(--ink); font-size: 15px; }
+.cm-tk__marks .cm-bar { height: 5px; margin: 5px 0 0; }
+
+/* Proof that a GitHub or ArtStation account is someone's own, and the artworks */
+.cm-owner { display: grid; gap: 9px; padding: 13px; border-radius: 11px; background: var(--line); font-size: 14px; }
+.cm-owner__row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.cm-owner code { padding: 6px 9px; border-radius: 7px; background: var(--card); font: 500 13.5px var(--font-mono); overflow-wrap: anywhere; }
+.cm-ghsync__ok { display: inline-flex; align-items: center; gap: 5px; font-weight: 500; }
+.cm-art { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0 0; padding: 0; list-style: none; }
+.cm-art a { display: block; overflow: hidden; border-radius: 11px; }
+.cm-art img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; background: var(--line); transition: transform 0.3s ease; }
+.cm-art a:hover img { transform: scale(1.04); }
+@media (prefers-reduced-motion: reduce) { .cm-art img { transition: none; } }
+
+/* The light that runs around the rim of rare badges */
+.cm-mark__light { stroke-dasharray: 9 91; opacity: 0.9; animation: cm-mark-light 2.6s linear infinite; }
+@keyframes cm-mark-light { to { stroke-dashoffset: -100; } }
+@media (prefers-reduced-motion: reduce) { .cm-mark__light { animation: none; } }
+
+/* Invites */
+.cm-inv__link { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 16px; }
+.cm-inv__link code { flex: 1 1 210px; min-width: 0; padding: 11px 13px; border-radius: 10px; background: var(--line); font: 500 14.5px var(--font-mono); overflow-wrap: anywhere; }
+.cm-inv__road { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin: 22px 0 14px; padding: 0; list-style: none; }
+.cm-inv__road li { display: grid; gap: 7px; justify-items: center; color: var(--muted); font-size: 13px; text-align: center; }
+.cm-inv__road .is-done { color: var(--ink); }
+.cm-inv__road svg { max-width: 100%; height: auto; }
+.cm-inv__friends { display: grid; margin: 10px 0 0; padding: 0; list-style: none; }
+.cm-inv__friends li { display: flex; gap: 12px; align-items: center; justify-content: space-between; padding: 9px 0; border-top: 1px solid var(--line); }
+.cm-inv__friends li > :last-child { flex: none; font-size: 13.5px; }
+.cm-inv__friends .cm-person { min-width: 0; }
+.cm-invited { display: flex; gap: 12px; align-items: center; padding: 12px; border-radius: 13px; box-shadow: inset 0 0 0 1px var(--line-2); }
+.cm-sign .cm-invited p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.4; }
+.cm-invited b { color: var(--ink); font-weight: 600; }
+.cm-invited .avatar { flex: none; }

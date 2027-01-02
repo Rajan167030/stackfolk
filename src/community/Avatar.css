@@ -5,7 +5,7 @@
 .avatar--3 { background: #e3bcff; }
 .avatar--4 { background: #ffb3b3; }
 
-/* Prestige profile rings: green for @stackfolk org, gold for @rajan, @akshit, @lavish (and DB founders) */
+/* Prestige profile rings: green for @stackfolk org, gold for its team */
 .avatar--official {
   box-shadow: 0 0 0 2px var(--card, #111113), 0 0 0 3.5px #f2b01e, 0 0 12px rgba(242, 176, 30, 0.28);
 }

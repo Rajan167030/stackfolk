@@ -51,20 +51,7 @@ func (s *Server) officialFollows(ctx context.Context, viewer *member) (followers
 
 var (
 	handleOnlyShape = regexp.MustCompile(`^[a-z0-9_]{3,20}$`)
-	officialTeam    = []string{"akshit", "akshittiwari", "akshittiwarii", "rajan", "lavish"}
 )
-
-// officialTier identifies Stackfolk's org account and core team accounts across all DBs.
-func officialTier(handle string) string {
-	h := strings.ToLower(strings.TrimPrefix(trim(handle), "@"))
-	if h == officialHandle {
-		return "org"
-	}
-	if slices.Contains(officialTeam, h) {
-		return "team"
-	}
-	return ""
-}
 
 func officialStackfolkCard() memberCard {
 	return memberCard{
@@ -73,6 +60,7 @@ func officialStackfolkCard() memberCard {
 		Avatar:   "/apple-touch-icon.png",
 		Badge:    &badge{ID: "official", Name: "Official", Icon: "sparkles", For: "Verified Stackfolk account"},
 		Official: "org",
+		Tick:     "gold",
 	}
 }
 

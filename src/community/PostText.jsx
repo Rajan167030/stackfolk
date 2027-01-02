@@ -3,7 +3,8 @@ import { useEffect, useState } from 'react'
 import { Check, Copy, ExternalLink, GitCompare, Layers, Terminal, Video } from 'lucide-react'
 import { api } from '../lib/api'
 import Link from './Link'
-import Tick, { officialTier } from './Tick'
+import { useSession } from '../hooks/useSession'
+import Tick from './Tick'
 
 const KEYWORDS = new Set(
   ('as async await break case catch class const continue def default defer del do elif else enum except export extends false finally fn for from func ' +
@@ -11,6 +12,18 @@ const KEYWORDS = new Set(
   'select self SELECT FROM WHERE INSERT UPDATE static struct super switch this throw trait true True False try type typeof undefined use var void while with yield').split(' '),
 )
 const CODE = /(\/\/.*|(?:^|(?<=\s))#(?!include|define|\[).*|\/\*[\s\S]*?\*\/)|("(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|`(?:\\.|[^`\\])*`)|(\b\d[\w.]*\b)|([A-Za-z_$][\w$]*)/gm
+
+/** @name in a text. Only the name is known there, so the session says who is on the Stackfolk team. */
+function Mention({ handle, children }) {
+  const { team } = useSession()
+  const official = handle === 'stackfolk' ? 'org' : team?.includes(handle) ? 'team' : ''
+  return (
+    <Link to={`/u/${handle}`} className={official ? 'cm-mention cm-mention--official' : 'cm-mention'}>
+      {children}
+      {official && <Tick user={{ handle, official }} size={12} affiliated={false} />}
+    </Link>
+  )
+}
 
 function highlight(code) {
   const out = []
@@ -258,13 +271,7 @@ function inline(text, embeds, plainUrls) {
     } else if (m[3]) out.push(<Link key={key} to={`/tag/${encodeURIComponent(m[3].toLowerCase())}`}>{shown}</Link>)
     else {
       const handle = m[4].toLowerCase()
-      const official = Boolean(officialTier(handle))
-      out.push(
-        <Link key={key} to={`/u/${handle}`} className={official ? 'cm-mention cm-mention--official' : 'cm-mention'}>
-          {shown}
-          {official && <Tick user={handle} size={12} affiliated={false} />}
-        </Link>,
-      )
+      out.push(<Mention key={key} handle={handle}>{shown}</Mention>)
     }
   }
   return [...out, text.slice(last)]

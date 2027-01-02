@@ -8,6 +8,7 @@ import PlaceFields from '../components/PlaceFields'
 import { CareerFields } from './Career'
 import GoogleButton from './Google'
 import { InterestPicker } from './Interests'
+import { InviteNote, forgetInvite, useInvite } from './Invite'
 import Link, { Navigate } from './Link'
 import { forgetAll } from './store'
 
@@ -84,7 +85,8 @@ function Frame({ short, children }) {
   )
 }
 
-export default function SignIn({ join, returnTo }) {
+export default function SignIn({ join, invite, returnTo }) {
+  const invitedBy = useInvite(invite)
   const navigate = useContext(Navigate)
   const { mailto } = useSettings()
   const { form, setForm, error, setError, busy, bind, send } = useForm({ name: '', handle: '', email: '', password: '', website: '', role: '', org: '', title: '', year: '', country: '', city: '', interests: [], usePhoto: true })
@@ -98,6 +100,7 @@ export default function SignIn({ join, returnTo }) {
 
   const enter = (user) => {
     forgetAll()
+    forgetInvite()
     setSession({ user, unread: 0, messages: 0 })
     refreshSession() // the numbers of new notifications and messages
     navigate(returnTo)
@@ -120,17 +123,17 @@ export default function SignIn({ join, returnTo }) {
   const submit = send(async () => {
     if (google) {
       const { password, email, ...details } = form // eslint-disable-line no-unused-vars
-      return askGoogle(google.credential, google.next === 'password' ? { password } : details)
+      return askGoogle(google.credential, google.next === 'password' ? { password } : { ...details, invitedBy })
     }
     if (join && step === 1) return setStep(2)
-    const { user } = await api(join ? '/signup' : '/signin', { method: 'POST', body: form }).catch((err) => {
+    const { user } = await api(join ? '/signup' : '/signin', { method: 'POST', body: join ? { ...form, invitedBy } : form }).catch((err) => {
       if (join && ACCOUNT.includes(err.field)) setStep(1) // that field is on the first page
       throw err
     })
     enter(user)
   })
 
-  const smallPrint = <p className="cm-form__small">Your email stays private. Your name, username, study or work and posts are public. You start out following Stackfolk and its founder, and can unfollow them any time.</p>
+  const smallPrint = <p className="cm-form__small">Your email stays private. Your name, username, study or work and posts are public. You start out following Stackfolk{invitedBy ? ', its founder and whoever invited you' : ' and its founder'}, and can unfollow them any time.</p>
   const who = (
     <>
       <label>Name<input {...bind('name')} required minLength={2} maxLength={60} autoComplete="name" /></label>
@@ -153,6 +156,7 @@ export default function SignIn({ join, returnTo }) {
     return (
       <Frame short={fresh}>
         <form onSubmit={submit} className="cm-form" key={google.next}>
+          {fresh && <InviteNote handle={invitedBy} />}
           <h1>{fresh ? 'Complete your profile' : 'Connect Google'}</h1>
           <p>{fresh ? 'One last step, then you are in.' : 'You already have a Stackfolk account with this email. Enter its password once, and from then on you can use Google.'}</p>
           <div className="cm-from">
@@ -179,6 +183,7 @@ export default function SignIn({ join, returnTo }) {
   return (
     <Frame short={join}>
       <form onSubmit={submit} className="cm-form">
+        {join && <InviteNote handle={invitedBy} />}
         <h1>{!join ? 'Welcome back' : step === 1 ? 'Create your account' : 'What do you do?'}</h1>
         <p>{join ? `Step ${step} of 2` : 'Sign in to Stackfolk.'}</p>
         {join && <span className="cm-steps" aria-hidden="true"><i /><i className={step === 2 ? undefined : 'is-next'} /></span>}

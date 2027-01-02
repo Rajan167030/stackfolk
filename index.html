@@ -16,7 +16,7 @@
     <script>
       document.documentElement.classList.add('js');
       try {
-        var community = /^\/(community|feed|explore|nearby|builders|hub|log|messages|communities|c|host|shop|rank|claim|login|join|notifications|me|u|post|tag)(\/|$)/i.test(location.pathname);
+        var community = /^\/(community|feed|explore|nearby|builders|hub|log|messages|communities|c|host|shop|rank|claim|login|join|invite|notifications|me|u|post|tag)(\/|$)/i.test(location.pathname);
         if (community) {
           document.documentElement.setAttribute('data-surface', 'community');
           var dark = localStorage.getItem('stackfolk-community-theme') !== 'light';

@@ -267,7 +267,7 @@ export function Shop() {
   return (
     <>
       <Head title="Shop">{user && data && <Link to="/me/rewards" className="cm-flame"><Coins size={18} aria-hidden="true" />{data.coins}<span className="sr-only"> coins to spend</span></Link>}</Head>
-      <p className="cm-note">You get coins for every event you attend. Spend them here.</p>
+      <p className="cm-note">You get coins for every event you attend and every friend you <Link to="/me/invite" className="cm-textbtn">invite</Link>. Spend them here.</p>
       {error && <p className="cm-error" role="alert">{error}</p>}
       {done && <p className="cm-note" role="status"><Package size={18} aria-hidden="true" /> {done} is ordered. Follow it under <Link to="/me/rewards" className="cm-textbtn">Rewards</Link>.</p>}
       {got && <p className="cm-note" role="status"><Check size={18} aria-hidden="true" /> {got} is now next to your name. <Link to={`/u/${me}`} className="cm-textbtn">See your profile</Link></p>}

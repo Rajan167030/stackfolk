@@ -30,7 +30,7 @@ function CommunitySkeleton() {
     </div>
   )
 }
-const COMMUNITY = /^\/(feed|explore|nearby|builders|hub\/[a-z0-9-]{1,80}|log\/\w{3,20}\/[a-z0-9-]{1,48}|messages(\/\w{3,20})?|communities(\/new)?|c\/[a-z0-9-]{1,80}(\/[a-z0-9-]{2,24})?|host\/[a-f0-9-]{36}|login|join|notifications|shop|rank|claim\/[a-z0-9-]{1,80}\/[a-z0-9-]{10,60}|me(\/(rewards|communities|streak|profile|account))?|u\/\w{3,20}(\/(followers|following))?|post\/[a-f0-9-]{36}|tag\/[^/]+)$/
+const COMMUNITY = /^\/(feed|explore|nearby|builders|hub\/[a-z0-9-]{1,80}|log\/\w{3,20}\/[a-z0-9-]{1,48}|messages(\/\w{3,20})?|communities(\/new)?|c\/[a-z0-9-]{1,80}(\/[a-z0-9-]{2,24})?|host\/[a-f0-9-]{36}|login|join|notifications|shop|rank|claim\/[a-z0-9-]{1,80}\/[a-z0-9-]{10,60}|me(\/(rewards|communities|streak|ticks|invite|profile|account))?|invite\/\w{3,20}|u\/\w{3,20}(\/(followers|following))?|post\/[a-f0-9-]{36}|tag\/[^/]+)$/
 
 function normalizePath(pathname) {
   const clean = (pathname || '/').replace(/\/+$/, '').toLowerCase() || '/'

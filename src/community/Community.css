@@ -4279,7 +4279,7 @@ button.cm-chat__chip:hover { background: var(--line-2); text-decoration: underli
 }
 .cm-post__tagged a:hover { text-decoration: underline; text-underline-offset: 2px; }
 
-/* The tick after a name: green for Stackfolk org, gold (Rajan's tick) + real S affiliation logo for team */
+/* The tick after a name: gold for the Stackfolk team (+ the S logo). Blue and pink are in Marks.css */
 .cm-tick { display: inline-flex; flex: none; align-items: center; gap: 3px; margin-left: 4px; vertical-align: -.16em; line-height: 1; color: #62e23b; }
 :root[data-theme='light'] .cm-tick { color: #216e11; }
 .cm-tick svg { fill: #62e23b; stroke: #09090b; flex-shrink: 0; }

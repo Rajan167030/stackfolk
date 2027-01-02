@@ -6,7 +6,7 @@ import (
 	"go.mongodb.org/mongo-driver/v2/bson"
 )
 
-// Streaks: a day counts when the member posted or replied, in Indian time.
+// Streaks: a day counts when the member posted or replied, pushed to GitHub or published on ArtStation, in Indian time.
 // They are worked out from the posts themselves, so writing and deleting a post earns nothing.
 
 const dayShape = "2006-01-02"
@@ -56,6 +56,7 @@ func (s *Server) activity(r *request) error {
 			}
 		}
 	}
+	s.freshArt(ctx, m)
 	current, longest, total, days, err := s.computeStreak(ctx, m)
 	if err != nil {
 		return err
@@ -66,22 +67,13 @@ func (s *Server) activity(r *request) error {
 	for len(days) > 0 && days[0].Day < from {
 		days = days[1:]
 	}
-	var gh *githubInfo
-	if m.GitHub != "" {
-		gh = &githubInfo{
-			Username:           m.GitHub,
-			SyncedAt:           iso(m.GitHubSyncedAt),
-			CommitDays:         len(m.GitHubDays),
-			TotalContributions: m.GitHubTotal,
-			LatestCommit:       m.GitHubCommit,
-		}
-	}
 	return r.json(200, object{
 		"today":   now.In(ist).Format(dayShape),
 		"current": current,
 		"longest": longest,
 		"total":   total,
 		"days":    days,
-		"github":  gh,
+		"github":  m.githubInfo(),
+		"artstation": m.Art.info(),
 	})
 }

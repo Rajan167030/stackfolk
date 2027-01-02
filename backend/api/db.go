@@ -16,7 +16,7 @@ import (
 	"go.mongodb.org/mongo-driver/v2/mongo/options"
 )
 
-const schemaVersion = 16
+const schemaVersion = 18
 
 // The events the site launched with, plus Zero-Hack. They are added once, to an empty database.
 //
@@ -212,7 +212,7 @@ func (d *store) setUp(ctx context.Context) error {
 			{Keys: ascending("key", "at")},
 			expires("at", 24*60*60),
 		}},
-		{d.members, []mongo.IndexModel{unique("handle"), unique("email"), uniqueSparse("googleId"), {Keys: ascending("interests")}, {Keys: bson.D{{Key: "earned", Value: -1}}}, {Keys: ascending("country", "city")}, {Keys: ascending("seenAt")}, {Keys: bson.D{{Key: "createdAt", Value: -1}}}}},
+		{d.members, []mongo.IndexModel{unique("handle"), unique("email"), uniqueSparse("googleId"), sparse("invitedBy"), {Keys: ascending("interests")}, {Keys: bson.D{{Key: "earned", Value: -1}}}, {Keys: ascending("country", "city")}, {Keys: ascending("seenAt")}, {Keys: bson.D{{Key: "createdAt", Value: -1}}}}},
 		{d.sessions, []mongo.IndexModel{expires("expiresAt", 0), {Keys: ascending("memberId")}}},
 		{d.posts, []mongo.IndexModel{newest(), newest("authorId"), newest("tags"), newest("replyTo"), newest("kind"), newest("eventSlug"), newest("eventSlug", "kind"), newest("authorId", "project")}},
 		{d.likes, []mongo.IndexModel{{Keys: ascending("postId")}, {Keys: ascending("memberId")}}},
@@ -289,6 +289,14 @@ func (d *store) setUp(ctx context.Context) error {
 			if _, err := d.members.UpdateOne(ctx, bson.M{"handle": "rajan"}, bson.M{"$set": bson.M{"founder": true}}); err != nil {
 				return err
 			}
+		}
+	}
+
+	// Version 17 moved the team's gold ticks from a list of usernames to the accounts themselves.
+	if meta.Version > 0 && meta.Version < 17 {
+		if _, err := d.members.UpdateMany(ctx, bson.M{"handle": bson.M{"$in": bson.A{"akshit", "akshittiwari", "akshittiwarii", "rajan", "lavish", "arnabbanerjee"}}},
+			bson.M{"$set": bson.M{"team": true}}); err != nil {
+			return err
 		}
 	}
 

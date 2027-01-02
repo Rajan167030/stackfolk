@@ -135,7 +135,7 @@ func (s *Server) listRooms(r *request, m *member) error {
 			continue
 		}
 		here := p.ID == m.ID || (p.SeenAt != nil && time.Since(*p.SeenAt) < onlineWithin)
-		card := object{"handle": p.Handle, "name": p.Name, "avatar": p.Avatar, "online": here, "role": c.role(p.ID), "owner": p.ID == c.OwnerID}
+		card := object{"handle": p.Handle, "name": p.Name, "avatar": p.Avatar, "official": p.official(), "tick": p.tick(), "online": here, "role": c.role(p.ID), "owner": p.ID == c.OwnerID}
 		if here {
 			online = append(online, card)
 		} else {

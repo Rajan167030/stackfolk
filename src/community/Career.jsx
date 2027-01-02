@@ -122,7 +122,7 @@ export function Badges({ member, onChange, onError }) {
   }
   return (
     <section className="cm-found">
-      <h2>Badges ({list.length})</h2>
+      <h2>Shop badges ({list.length})</h2>
       {member.mine && <p className="cm-muted">Choose the one next to your name. <Link to="/shop" className="cm-textbtn">Get more</Link></p>}
       <ul className="cm-medals">
         {list.map((b) => {
